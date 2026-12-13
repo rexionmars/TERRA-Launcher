@@ -10,7 +10,7 @@ Desktop application and portal of the **TERRA Open Initiative**. It brings the T
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/img/apps/terra-laucher-home.png" alt="TERRA Launcher interface showing the Applications section" width="100%"><br>
+      <img src="docs/img/apps/terra-launcher-home.png" alt="TERRA Launcher interface showing the Applications section" width="100%"><br>
       <em>Applications: detect, open, and track releases.</em>
     </td>
     <td align="center" width="50%">
@@ -79,11 +79,11 @@ The launcher detects, opens, and tracks releases of the TERRA applications.
   </tr>
   <tr>
     <td align="center" valign="top">
-      <img src="docs/img/apps/terra-eo-model-trafegability-predict.png" alt="TERRA Earth Observation interface showing school layers, route segments, and CBERS-4A imagery" width="100%"><br>
+      <img src="docs/img/apps/terra-eo.png" alt="TERRA Earth Observation interface showing school layers, route segments, and route risk" width="100%"><br>
       <em>Geospatial layers and satellite imagery.</em>
     </td>
     <td align="center" valign="top">
-      <img src="docs/img/apps/terra-ground-truth-frame-note.png" alt="TERRA Ground Truth interface showing vehicle annotations on a stretch of the BR-230 highway with geographic context" width="100%"><br>
+      <img src="docs/img/apps/terra-gt.png" alt="TERRA Ground Truth interface showing vehicle annotations on a stretch of the BR-230 highway with geographic context" width="100%"><br>
       <em>Frame logging, annotations, and geographic context.</em>
     </td>
   </tr>
