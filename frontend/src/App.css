@@ -491,10 +491,7 @@
   width: 54px;
   height: 54px;
   flex-shrink: 0;
-  border: 1px solid rgb(var(--p-line) / 0.55);
-  border-radius: var(--radius-md);
-  background: rgb(var(--p-ink));
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .application__identity {
@@ -1541,10 +1538,7 @@
   width: 34px;
   height: 34px;
   flex-shrink: 0;
-  border: 1px solid rgb(var(--p-line) / 0.5);
-  border-radius: var(--radius-sm);
-  background: rgb(var(--p-ink));
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .modal__head h2 {

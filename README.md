@@ -51,10 +51,10 @@ The launcher detects, opens, and tracks releases of the TERRA applications.
   </tr>
   <tr>
     <td align="center" valign="top">
-      <img src="docs/img/marks/terra-eo.png" alt="TERRA Earth Observation emblem" width="120">
+      <img src="docs/img/marks/terra-eo-patch.png" alt="TERRA Earth Observation emblem" width="120">
     </td>
     <td align="center" valign="top">
-      <img src="docs/img/marks/terra-ground-truth.png" alt="TERRA Ground Truth emblem" width="120">
+      <img src="docs/img/marks/terra-ground-truth-patch.png" alt="TERRA Ground Truth emblem" width="120">
     </td>
   </tr>
   <tr>

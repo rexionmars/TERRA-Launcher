@@ -11,8 +11,8 @@ import {
 } from "../wailsjs/go/main/App";
 import type { main } from "../wailsjs/go/models";
 import terraLogo from "./assets/terra-open-iniciative-banner.png";
-import terraMark from "./assets/terra-eo.png";
-import terraGroundTruth from "./assets/terra-ground-truth.png";
+import terraMark from "../../docs/img/marks/terra-eo-patch.png";
+import terraGroundTruth from "../../docs/img/marks/terra-ground-truth-patch.png";
 import climateRiskMark from "./assets/terra-clima-risk.png";
 import illegalMiningMark from "./assets/terra-illegal-mining.png";
 import ProfilePage from "./ProfilePage";
