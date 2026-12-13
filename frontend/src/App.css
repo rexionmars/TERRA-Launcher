@@ -3,7 +3,7 @@
   grid-template-columns: 64px minmax(0, 1fr);
   height: 100vh;
   overflow: hidden;
-  background: rgb(var(--p-ink));
+  background: var(--s-app);
 }
 
 .rail {
@@ -68,12 +68,19 @@
 
 .rail__account:hover,
 .rail__account--active {
-  border-color: rgb(var(--p-accent) / 0.7);
-  background: rgb(var(--p-raised));
+  border-color: rgb(var(--p-accent-quiet) / 0.7);
+}
+
+.rail__account:hover {
+  background: var(--s-hover);
+}
+
+.rail__account--active {
+  background: var(--s-selected);
 }
 
 .rail__account:focus-visible {
-  outline: 1px solid rgb(var(--p-accent));
+  outline: 1px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -129,7 +136,7 @@
 }
 
 .rail__action:focus-visible {
-  outline: 1px solid rgb(var(--p-accent));
+  outline: 1px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -146,13 +153,13 @@
 .rail__action--danger {
   border-color: rgb(var(--p-danger));
   background: rgb(var(--p-danger));
-  color: rgb(var(--p-text));
+  color: var(--destructive-foreground);
 }
 
 .rail__action--danger:hover:not(:disabled) {
   border-color: rgb(var(--p-danger));
   background: rgb(var(--p-danger));
-  color: rgb(var(--p-text));
+  color: var(--destructive-foreground);
   filter: brightness(1.1);
 }
 
@@ -261,7 +268,7 @@
 }
 
 .toolbar-icon:focus-visible {
-  outline: 1px solid rgb(var(--p-accent));
+  outline: 1px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -304,9 +311,9 @@
 }
 
 .button--primary {
-  border-color: var(--app-accent, rgb(var(--p-accent)));
-  background: var(--app-accent, rgb(var(--p-accent)));
-  color: rgb(var(--p-ink));
+  border-color: rgb(var(--p-accent));
+  background: rgb(var(--p-accent));
+  color: var(--primary-foreground);
 }
 
 .button--primary:hover:not(:disabled) {
@@ -338,7 +345,7 @@
 .button--danger {
   border-color: rgb(var(--p-danger));
   background: rgb(var(--p-danger));
-  color: rgb(var(--p-text));
+  color: var(--destructive-foreground);
 }
 
 .button--danger:hover:not(:disabled) {
@@ -542,11 +549,11 @@
 }
 
 .status--update .status__dot {
-  background: var(--app-accent, rgb(var(--p-accent)));
+  background: rgb(var(--p-accent-quiet));
 }
 
 .status--error .status__dot {
-  background: rgb(var(--p-danger));
+  background: rgb(var(--p-danger-quiet));
 }
 
 .status--muted .status__dot {
@@ -599,7 +606,7 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  fill: rgb(var(--p-ink));
+  fill: var(--s-app);
   pointer-events: none;
 }
 
@@ -609,15 +616,15 @@
   max-width: calc(100% - 24px);
   border: 0;
   border-radius: 999px;
-  background: rgb(4 6 11 / 0.62);
-  color: rgb(236 232 223);
+  background: rgb(var(--p-ink) / 0.88);
+  color: rgb(var(--p-text));
   backdrop-filter: blur(4px);
   cursor: pointer;
   transition: opacity 140ms ease, background-color 140ms ease;
 }
 
 .profile-banner__chip:hover {
-  background: rgb(4 6 11 / 0.8);
+  background: rgb(var(--p-ink) / 0.95);
 }
 
 .profile-banner__credit {
@@ -702,8 +709,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgb(4 6 11 / 0.55);
-  color: rgb(236 232 223);
+  background: rgb(var(--p-ink) / 0.8);
+  color: rgb(var(--p-text));
   opacity: 0;
   transition: opacity 140ms ease;
 }
@@ -740,7 +747,7 @@
 }
 
 .profile-identity button:focus-visible {
-  outline: 2px solid rgb(var(--p-accent));
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -781,7 +788,7 @@
   padding: 6px;
   border: 1px solid rgb(var(--p-line) / 0.55);
   border-radius: var(--radius-md);
-  background: linear-gradient(rgb(var(--p-control)), rgb(var(--p-ink)));
+  background: rgb(var(--p-raised));
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
 }
 
@@ -816,10 +823,14 @@
   cursor: wait;
 }
 
-.profile-cover-menu button:hover:not(:disabled),
+.profile-cover-menu button:hover:not(:disabled) {
+  background: var(--s-hover);
+}
+
 .profile-cover-menu button:focus-visible {
-  outline: none;
-  background: rgb(var(--p-raised) / 0.72);
+  outline: 1px solid var(--ring);
+  outline-offset: -1px;
+  background: var(--s-hover);
 }
 
 .profile-cover-menu button .terra-icon,
@@ -839,7 +850,7 @@
   width: 6px;
   height: 6px;
   border-radius: var(--radius-xs);
-  background: rgb(var(--p-accent));
+  background: rgb(var(--p-accent-quiet));
   content: "";
 }
 
@@ -1059,7 +1070,7 @@
 }
 
 .profile-field input:focus-visible {
-  outline: 2px solid rgb(var(--p-accent));
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -1298,7 +1309,7 @@
 }
 
 .state-panel--accent .state-panel__title {
-  color: var(--app-accent, rgb(var(--p-accent-quiet)));
+  color: rgb(var(--p-accent-quiet));
 }
 
 .state-panel--warning .state-panel__title {
@@ -1335,7 +1346,7 @@
   gap: 4px;
   padding: 9px 11px;
   border: 1px solid rgb(var(--p-line) / 0.45);
-  border-left: 2px solid var(--app-accent, rgb(var(--p-accent)));
+  border-left: 2px solid rgb(var(--p-accent-quiet));
   border-radius: var(--radius-sm);
   background: rgb(var(--p-control));
 }
@@ -1630,8 +1641,8 @@
 }
 
 .modal input:focus {
-  border-color: var(--app-accent, rgb(var(--p-accent)));
-  box-shadow: 0 0 0 1px var(--app-accent, rgb(var(--p-accent)));
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring);
 }
 
 .modal input::placeholder {
@@ -1652,7 +1663,7 @@
 .icon-button:focus-visible,
 .modal input:focus-visible,
 .release-notes summary:focus-visible {
-  outline: 2px solid var(--app-accent, rgb(var(--p-accent)));
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
