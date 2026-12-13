@@ -1,30 +1,30 @@
 :root {
   color-scheme: dark;
 
-  /*
-    The TERRA dark palette, copied from the application's design system
-    (TERRA Earth Observation, frontend/src/index.css and docs/DESIGN.md).
-    Channels live on --p-* so a surface can take an alpha without a second
-    token. The launcher adds only the destructive and warning values the
-    applications already use.
-  */
-  --p-sunk: 14 14 14;
-  --p-ink: 20 20 20;
-  --p-control: 27 27 27;
-  --p-surface: 33 33 33;
-  --p-head: 39 39 39;
-  --p-raised: 50 50 50;
-  --p-line: 85 85 85;
-  --p-line-strong: 133 133 133;
-  --p-muted: 155 155 155;
-  --p-text: 217 211 209;
-  --p-accent: 252 111 32;
-  --p-accent-quiet: 255 116 40;
-  --p-accent-dim: 74 33 13;
-  --p-activity: 76 175 80;
-  --p-danger: 159 43 58;
-  --p-danger-quiet: 248 152 158;
-  --p-warning: 240 207 76;
+  /* Graphite and semantic colors from TERRA-notation/frontend/src/index.css. */
+  --p-sunk: 22 22 22;
+  --p-ink: 31 31 31;
+  --p-control: 31 31 31;
+  --p-surface: 32 32 32;
+  --p-head: 38 38 38;
+  --p-raised: 48 48 48;
+  --p-line: 82 82 82;
+  --p-line-strong: 115 115 115;
+  --p-muted: 163 163 163;
+  --p-text: 244 244 244;
+  --p-accent: 15 98 254;
+  --p-accent-quiet: 120 169 255;
+  --p-activity: 66 190 101;
+  --p-danger: 218 30 40;
+  --p-danger-quiet: 255 131 137;
+  --p-warning: 241 194 27;
+
+  --s-app: rgb(var(--p-sunk));
+  --s-hover: rgb(255 255 255 / 0.07);
+  --s-selected: rgb(var(--p-accent-quiet) / 0.14);
+  --primary-foreground: #fff;
+  --destructive-foreground: #fff;
+  --ring: rgb(var(--p-accent-quiet));
 
   --font-display: "Exo 2", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -53,13 +53,13 @@ body,
 }
 
 html {
-  background-color: rgb(var(--p-ink));
+  background-color: var(--s-app);
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  background-color: rgb(var(--p-ink));
+  background-color: var(--s-app);
   color: rgb(var(--p-text));
   font-family: var(--font-sans);
   font-size: 13px;

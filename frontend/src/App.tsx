@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
 import {
   ClearCustomPath,
   GetAccount,
@@ -12,8 +11,8 @@ import {
 } from "../wailsjs/go/main/App";
 import type { main } from "../wailsjs/go/models";
 import terraLogo from "./assets/terra-open-iniciative-banner.png";
-import terraMark from "./assets/terra-eo.png";
-import terraGroundTruth from "./assets/terra-ground-truth.png";
+import terraMark from "../../docs/img/marks/terra-eo-patch.png";
+import terraGroundTruth from "../../docs/img/marks/terra-ground-truth-patch.png";
 import climateRiskMark from "./assets/terra-clima-risk.png";
 import illegalMiningMark from "./assets/terra-illegal-mining.png";
 import ProfilePage from "./ProfilePage";
@@ -595,11 +594,7 @@ function App() {
             ) : (
               <main className="application-list" aria-labelledby="applications-title" aria-busy={loading || refreshing}>
                 {apps.map((app) => (
-                  <article
-                    className="application"
-                    key={app.id}
-                    style={{ "--app-accent": app.accent } as CSSProperties}
-                  >
+                  <article className="application" key={app.id}>
                     <header className="application__header">
                       <img className="application__icon" src={icons[app.id]} alt="" />
                       <div className="application__identity">
@@ -742,7 +737,6 @@ function App() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="path-title"
-            style={{ "--app-accent": editingApp.accent } as CSSProperties}
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="modal__head">
