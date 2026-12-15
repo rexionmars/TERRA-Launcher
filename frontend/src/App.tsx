@@ -146,9 +146,13 @@ function statusTone(app: AppInfo): string {
 
 function installedLabel(app: AppInfo): string {
   if (!app.installed) {
-    return "—";
+    return "Not installed";
   }
   return app.installedVersion ? formatVersion(app.installedVersion) : "Unknown";
+}
+
+function isMissingValue(value: string): boolean {
+  return value === "—" || value === "Not installed" || value === "None" || value === "Unknown";
 }
 
 function latestLabel(app: AppInfo): string {
@@ -169,7 +173,7 @@ type StateBlock = {
   detail: string;
 };
 
-function stateBlock(app: AppInfo): StateBlock {
+function stateBlock(app: AppInfo): StateBlock | null {
   if (app.error) {
     return {
       tone: "danger",
@@ -186,49 +190,27 @@ function stateBlock(app: AppInfo): StateBlock {
       tone: app.releaseHasAssets ? "accent" : "warning",
       title: app.releaseHasAssets ? "Update available" : "Newer release",
       detail: app.releaseHasAssets
-        ? `Installed ${installed} · latest ${latest}.`
-        : `Installed ${installed} · latest ${latest}. No binary assets are published for this release.`,
+        ? `Installed ${installed} → latest ${latest}. Download from the release page.`
+        : `Installed ${installed} → latest ${latest}. No binary assets are published for this release.`,
     };
   }
 
-  if (app.installed) {
-    if (!app.latestVersion) {
-      return {
-        tone: "neutral",
-        title: "Installed",
-        detail: `Installed ${installed}. The release check did not return a release for this repository.`,
-      };
-    }
-    const versions = `Installed ${installed}. The latest release is ${latest}.`;
+  if (app.latestVersion && !app.releaseHasAssets) {
     return {
-      tone: "neutral",
-      title: app.latestVersion === app.installedVersion ? "Up to date" : "Installed",
-      detail: app.releaseHasAssets
-        ? versions
-        : `${versions} That release has no published binary assets.`,
+      tone: "warning",
+      title: "No binary assets",
+      detail: `Release ${latest} has no published installer assets.`,
     };
   }
 
-  if (!app.latestVersion) {
-    return {
-      tone: "neutral",
-      title: "No releases",
-      detail: "No release has been published for this repository.",
-    };
-  }
-
-  const versions = `Not installed on this machine. The latest release is ${latest}.`;
-  return {
-    tone: "neutral",
-    title: "Not installed",
-    detail: app.releaseHasAssets
-      ? versions
-      : `${versions} That release has no published binary assets.`,
-  };
+  return null;
 }
 
 function StatePanel({ app }: { app: AppInfo }) {
   const block = stateBlock(app);
+  if (!block) {
+    return null;
+  }
   return (
     <div className={`state-panel state-panel--${block.tone}`}>
       <span className="state-panel__title">{block.title}</span>
@@ -450,6 +432,8 @@ function App() {
   };
 
   const apps = state?.apps ?? [];
+  const installedCount = apps.filter((app) => app.installed).length;
+  const updateCount = apps.filter((app) => app.updateAvailable).length;
 
   return (
     <div className="app-shell">
@@ -582,9 +566,21 @@ function App() {
               </div>
             )}
 
-            <h2 className="section-title section-title--icon" id="applications-title">
-               Applications
-            </h2>
+            <div className="section-header">
+              <h2 className="section-title section-title--icon" id="applications-title">
+                Applications
+              </h2>
+              {apps.length > 0 && (
+                <div className="section-summary" aria-label="Applications summary">
+                  <span>{installedCount}/{apps.length} installed</span>
+                  {updateCount > 0 && (
+                    <span className="section-summary__accent">
+                      {updateCount} {updateCount === 1 ? "update" : "updates"}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
 
             {loading && !state ? (
               <div className="loading">
@@ -593,106 +589,149 @@ function App() {
               </div>
             ) : (
               <main className="application-list" aria-labelledby="applications-title" aria-busy={loading || refreshing}>
-                {apps.map((app) => (
-                  <article className="application" key={app.id}>
-                    <header className="application__header">
-                      <img className="application__icon" src={icons[app.id]} alt="" />
-                      <div className="application__identity">
-                        <div className="application__title-row">
-                          <h3>{app.name}</h3>
-                          <span className={`status status--${statusTone(app)}`}>
-                            <span className="status__dot" />
-                            {statusLabel(app)}
-                          </span>
-                        </div>
-                        <p className="application__tagline">{app.tagline}</p>
-                      </div>
-                    </header>
+                {apps.map((app) => {
+                  const installedText = installedLabel(app);
+                  const latestText = latestLabel(app);
+                  const publishedText = formatDate(app.publishedAt);
+                  const canOpen = Boolean(app.installed && app.installPath);
 
-                    <div className="application__body">
-                      <p className="application__description">{app.description}</p>
+                  return (
+                    <article className="application" key={app.id}>
+                      <header className="application__header">
+                        <div className="application__brand">
+                          <img className="application__icon" src={icons[app.id]} alt="" />
+                          <div className="application__identity">
+                            <div className="application__title-row">
+                              <h3>{app.name}</h3>
+                              <span className={`status status--${statusTone(app)}`}>
+                                <span className="status__dot" />
+                                {statusLabel(app)}
+                              </span>
+                            </div>
+                            <p className="application__tagline">{app.tagline}</p>
+                          </div>
+                        </div>
+
+                        <div className="application__actions">
+                          <button
+                            className="button button--quiet"
+                            type="button"
+                            onClick={() => beginEditing(app)}
+                          >
+                            <FolderIcon /> Set path
+                          </button>
+                          <button
+                            className="button button--ghost"
+                            type="button"
+                            onClick={() => {
+                              if (app.latestVersion) {
+                                void handleRelease(app);
+                              } else {
+                                void handleRepo(app);
+                              }
+                            }}
+                          >
+                            {app.latestVersion ? <ReleaseIcon /> : <RepositoryIcon />}
+                            {app.latestVersion ? "Release page" : "Repository"}
+                          </button>
+                          <button
+                            className="button button--primary"
+                            type="button"
+                            onClick={() => void handleOpen(app)}
+                            disabled={!canOpen}
+                            title={!canOpen ? "Not installed — download from Release page or set path" : `Open ${app.name}`}
+                          >
+                            <OpenIcon /> Open
+                          </button>
+                        </div>
+                      </header>
 
                       <dl className="facts">
                         <div>
                           <dt>Installed</dt>
-                          <dd title={installedLabel(app)}>{installedLabel(app)}</dd>
+                          <dd
+                            className={isMissingValue(installedText) ? "value--missing" : undefined}
+                            title={installedText}
+                          >
+                            {installedText}
+                          </dd>
                         </div>
                         <div>
                           <dt>Latest release</dt>
-                          <dd title={latestLabel(app)}>{latestLabel(app)}</dd>
+                          <dd
+                            className={isMissingValue(latestText) ? "value--missing" : undefined}
+                            title={latestText}
+                          >
+                            {latestText}
+                          </dd>
                         </div>
                         <div>
                           <dt>Published</dt>
-                          <dd title={formatDate(app.publishedAt)}>{formatDate(app.publishedAt)}</dd>
+                          <dd
+                            className={isMissingValue(publishedText) ? "value--missing" : undefined}
+                            title={publishedText}
+                          >
+                            {publishedText}
+                          </dd>
                         </div>
                       </dl>
 
-                      <StatePanel app={app} />
+                      <div className="application__body">
+                        <p className="application__description">{app.description}</p>
+                        <StatePanel app={app} />
+                        {!canOpen && !app.error && (
+                          <p className="application__readiness">
+                            To launch locally, install from the {app.latestVersion ? "release page" : "repository"} or configure an existing binary with Set path.
+                          </p>
+                        )}
+                      </div>
 
-                      {app.customPath && (
-                        <p className="custom-path" title={app.customPath}>
-                          <strong>Custom path</strong> {app.customPath}
-                        </p>
-                      )}
+                      <div className="application__provenance">
+                        {(app.customPath || app.installPath) && (
+                          <p className="custom-path" title={app.customPath || app.installPath}>
+                            <strong>{app.customPath ? "Custom path" : "Install path"}</strong>
+                            <span>{app.customPath || app.installPath}</span>
+                          </p>
+                        )}
 
-                      <details className="release-notes">
-                        <summary>{releaseNotesLabel(app)}</summary>
-                        <pre>{releaseNotesText(app)}</pre>
-                      </details>
-                    </div>
-
-                    <div className="application__actions">
-                      <button
-                        className="button button--quiet"
-                        type="button"
-                        onClick={() => beginEditing(app)}
-                      >
-                        <FolderIcon /> Set path
-                      </button>
-                      <button
-                        className="button button--ghost"
-                        type="button"
-                        onClick={() => {
-                          if (app.latestVersion) {
-                            void handleRelease(app);
-                          } else {
-                            void handleRepo(app);
-                          }
-                        }}
-                      >
-                        {app.latestVersion ? <ReleaseIcon /> : <RepositoryIcon />}
-                        {app.latestVersion ? "Release page" : "Repository"}
-                      </button>
-                      <button
-                        className="button button--primary"
-                        type="button"
-                        onClick={() => void handleOpen(app)}
-                        disabled={!app.installed || !app.installPath}
-                      >
-                        <OpenIcon /> Open
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                        <details className="release-notes">
+                          <summary>{releaseNotesLabel(app)}</summary>
+                          <pre>{releaseNotesText(app)}</pre>
+                        </details>
+                      </div>
+                    </article>
+                  );
+                })}
               </main>
             )}
 
             <section className="research-section" aria-labelledby="research-title">
-              <h2 className="section-title section-title--icon" id="research-title">
-                Research
-              </h2>
+              <div className="section-header">
+                <h2 className="section-title section-title--icon" id="research-title">
+                  Research
+                </h2>
+                <div className="section-summary">
+                  <span>{researchPrograms.length} programs</span>
+                </div>
+              </div>
               <div className="research-list">
                 {researchPrograms.map((program) => (
                   <article
                     className="research-program"
                     key={program.id}
                   >
-                    <img className="research-program__icon" src={program.icon} alt="" />
-                    <div className="research-program__content">
-                      <h3>{program.name}</h3>
-                      <p className="research-program__topics">{program.topics}</p>
-                      <p className="research-program__description">{program.description}</p>
-                    </div>
+                    <header className="research-program__header">
+                      <img className="research-program__icon" src={program.icon} alt="" />
+                      <div className="research-program__heading">
+                        <h3>{program.name}</h3>
+                        <ul className="research-program__topics" aria-label="Research topics">
+                          {program.topics.split(" · ").map((topic) => (
+                            <li key={topic}>{topic}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </header>
+                    <p className="research-program__description">{program.description}</p>
                   </article>
                 ))}
               </div>
