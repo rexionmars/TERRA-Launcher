@@ -90,6 +90,7 @@ func buildAppInfo(def appDefinition, customPath string, force bool) AppInfo {
 	info.Installed = installed.Found
 	info.InstalledVersion = normalizeVersion(installed.Version)
 	info.InstallPath = installed.Path
+	info.Development = installed.Development
 
 	releases, err := fetchReleases(def.Repo, force)
 	if err != nil {

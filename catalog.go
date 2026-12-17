@@ -32,8 +32,8 @@ var appCatalog = []appDefinition{
 	{
 		ID:                     "terra-eo",
 		Name:                   "TERRA Earth Observation",
-		Tagline:                "Land-cover classification and surface analysis from Sentinel-2 and Sentinel-1 time series",
-		Description:            "Classifies land cover over an area of interest and reports where the classification differs from a reference. Also produces surface water, field boundaries, vegetation health, radar and register-overlap products.",
+		Tagline:                "Geospatial data integration, visualization, and analysis with multi-sensor Earth observation.",
+		Description:            "Local desktop workbench for geospatial investigation and Earth observation. Bring your own vector and raster datasets—from field boundaries and environmental surveys to infrastructure and public registers—onto the globe alongside multi-sensor satellite observations (Sentinel-2 optical time series, Sentinel-1 radar, and EMIT imaging spectroscopy)",
 		Repo:                   "rexionmars/TERRA",
 		Icon:                   "terra-eo",
 		Accent:                 "#FC6F20",
@@ -69,8 +69,8 @@ var appCatalog = []appDefinition{
 	{
 		ID:                     "terra-ground-truth",
 		Name:                   "TERRA Ground Truth",
-		Tagline:                "Annotation of GeoPackage points against current satellite imagery",
-		Description:            "Opens a GeoPackage read-only and records, for each point, a map capture, a reference screenshot and the observed category. Answers and screenshots are written to a project folder.",
+		Tagline:                "Application for building traceable ground-truth datasets",
+		Description:            "TERRA Ground Truth is a local desktop application for building traceable ground-truth datasets. Researchers can annotate road conditions and vehicles in frames from public videos, or verify GeoPackage points against imagery and map references.",
 		Repo:                   "rexionmars/TERRA-Ground-Truth",
 		Icon:                   "terra-ground-truth",
 		Accent:                 "#2196F3",

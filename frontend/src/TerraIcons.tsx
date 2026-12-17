@@ -21,6 +21,22 @@ function icon(body: ReactNode) {
   };
 }
 
+export const EyeIcon = icon(
+  <>
+    <path d="M1.5 8 C3.1 4.9 5.4 3.5 8 3.5 C10.6 3.5 12.9 4.9 14.5 8 C12.9 11.1 10.6 12.5 8 12.5 C5.4 12.5 3.1 11.1 1.5 8 Z" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" strokeWidth="1" />
+  </>,
+);
+
+export const EyeOffIcon = icon(
+  <>
+    <path d="M2.2 2.2 L13.8 13.8" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+    <path d="M6.4 3.8 C6.9 3.6 7.5 3.5 8 3.5 C10.6 3.5 12.9 4.9 14.5 8 C13.8 9.4 12.9 10.4 11.9 11.2" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M9.7 12.2 C9.2 12.4 8.6 12.5 8 12.5 C5.4 12.5 3.1 11.1 1.5 8 C2.2 6.6 3.1 5.6 4.1 4.8" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M6.5 6.5 A2.2 2.2 0 0 0 9.5 9.5" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+  </>,
+);
+
 export const OpenIcon = icon(
   <>
     <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />

@@ -38,6 +38,7 @@ export namespace main {
 	    installedVersion: string;
 	    installPath: string;
 	    customPath: string;
+	    development: boolean;
 	    latestVersion: string;
 	    latestTag: string;
 	    releaseUrl: string;
@@ -68,6 +69,7 @@ export namespace main {
 	        this.installedVersion = source["installedVersion"];
 	        this.installPath = source["installPath"];
 	        this.customPath = source["customPath"];
+	        this.development = source["development"];
 	        this.latestVersion = source["latestVersion"];
 	        this.latestTag = source["latestTag"];
 	        this.releaseUrl = source["releaseUrl"];
