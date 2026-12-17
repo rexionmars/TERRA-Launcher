@@ -19,6 +19,8 @@ import ProfilePage from "./ProfilePage";
 import {
   CloseIcon,
   DeleteIcon,
+  EyeIcon,
+  EyeOffIcon,
   FolderIcon,
   OpenIcon,
   RefreshIcon,
@@ -42,6 +44,30 @@ type ResearchProgram = {
   description: string;
   icon: string;
 };
+
+const HIDDEN_PROGRAMS_STORAGE_KEY = "terra.hiddenResearchPrograms";
+
+function loadHiddenPrograms(): Record<string, boolean> {
+  try {
+    const raw = window.localStorage.getItem(HIDDEN_PROGRAMS_STORAGE_KEY);
+    if (!raw) {
+      return {};
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    const result: Record<string, boolean> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === "boolean") {
+        result[key] = value;
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
 
 const icons: Record<string, string> = {
   "terra-eo": terraMark,
@@ -250,6 +276,15 @@ function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editingApp, setEditingApp] = useState<AppInfo | null>(null);
+  const [hiddenPrograms, setHiddenPrograms] = useState<Record<string, boolean>>(loadHiddenPrograms);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(HIDDEN_PROGRAMS_STORAGE_KEY, JSON.stringify(hiddenPrograms));
+    } catch {
+      // Ignore storage quota or access errors.
+    }
+  }, [hiddenPrograms]);
   const [pathDraft, setPathDraft] = useState("");
   const [pathError, setPathError] = useState<string | null>(null);
 
@@ -607,6 +642,11 @@ function App() {
                                 <span className="status__dot" />
                                 {statusLabel(app)}
                               </span>
+                              {app.development && (
+                                <span className="status status--dev" title="Local development build">
+                                  Development
+                                </span>
+                              )}
                             </div>
                             <p className="application__tagline">{app.tagline}</p>
                           </div>
@@ -715,25 +755,45 @@ function App() {
                 </div>
               </div>
               <div className="research-list">
-                {researchPrograms.map((program) => (
-                  <article
-                    className="research-program"
-                    key={program.id}
-                  >
-                    <header className="research-program__header">
-                      <img className="research-program__icon" src={program.icon} alt="" />
-                      <div className="research-program__heading">
-                        <h3>{program.name}</h3>
-                        <ul className="research-program__topics" aria-label="Research topics">
-                          {program.topics.split(" · ").map((topic) => (
-                            <li key={topic}>{topic}</li>
-                          ))}
-                        </ul>
+                {researchPrograms.map((program) => {
+                  const isHidden = Boolean(hiddenPrograms[program.id]);
+                  return (
+                    <article
+                      className={isHidden ? "research-program research-program--hidden" : "research-program"}
+                      key={program.id}
+                    >
+                      <button
+                        className="research-program__visibility"
+                        type="button"
+                        aria-pressed={isHidden}
+                        aria-label={isHidden ? `Show ${program.name}` : `Hide ${program.name}`}
+                        title={isHidden ? "Show details" : "Hide details"}
+                        onClick={() =>
+                          setHiddenPrograms((prev) => ({
+                            ...prev,
+                            [program.id]: !prev[program.id],
+                          }))
+                        }
+                      >
+                        {isHidden ? <EyeOffIcon /> : <EyeIcon />}
+                      </button>
+                      <div className="research-program__content" aria-hidden={isHidden}>
+                        <header className="research-program__header">
+                          <img className="research-program__icon" src={program.icon} alt="" />
+                          <div className="research-program__heading">
+                            <h3>{program.name}</h3>
+                            <ul className="research-program__topics" aria-label="Research topics">
+                              {program.topics.split(" · ").map((topic) => (
+                                <li key={topic}>{topic}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </header>
+                        <p className="research-program__description">{program.description}</p>
                       </div>
-                    </header>
-                    <p className="research-program__description">{program.description}</p>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             </section>
           </>

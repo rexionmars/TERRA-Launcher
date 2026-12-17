@@ -14,6 +14,7 @@ type AppInfo struct {
 	InstalledVersion string `json:"installedVersion"`
 	InstallPath      string `json:"installPath"`
 	CustomPath       string `json:"customPath"`
+	Development      bool   `json:"development"`
 
 	LatestVersion    string `json:"latestVersion"`
 	LatestTag        string `json:"latestTag"`
@@ -51,9 +52,10 @@ type LauncherState struct {
 }
 
 type installedApp struct {
-	Found   bool
-	Version string
-	Path    string
+	Found       bool
+	Version     string
+	Path        string
+	Development bool
 }
 
 type githubAsset struct {
