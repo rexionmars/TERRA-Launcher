@@ -68,7 +68,15 @@ export function EarthdataTokenCard({ accountId }: { accountId: string }) {
 
   return (
     <section className="activity-card earthdata-card" aria-labelledby="earthdata-title">
-      <h3 id="earthdata-title">NASA Earthdata token</h3>
+      <div className="earthdata-card__header">
+        <h3 id="earthdata-title">NASA Earthdata token</h3>
+        {!loading && (
+          <span className={configured ? "status status--installed" : "status"}>
+            <span className="status__dot" />
+            {configured ? "Configured" : "Not configured"}
+          </span>
+        )}
+      </div>
       <p>Used for GPM IMERG precipitation in TERRA Ground Truth. Earthdata user tokens expire after 60 days. The token is stored in this computer's system credential store and its value is never shown.</p>
       {loading ? <p role="status">Checking the credential store…</p> : (
         <>
@@ -76,7 +84,7 @@ export function EarthdataTokenCard({ accountId }: { accountId: string }) {
           {error && <button className="button button--quiet button--small" type="button" disabled={busy} onClick={() => void refresh()}>Try again</button>}
           {configured && !replacing ? (
             <div className="earthdata-card__actions">
-              <span>Token saved for this profile on this computer.</span>
+              <span className="earthdata-card__status">Token saved for this profile on this computer.</span>
               <button className="button button--quiet button--small" type="button" disabled={busy} onClick={() => setReplacing(true)}>Replace token</button>
               <button className="button button--danger-quiet button--small" type="button" disabled={busy} onClick={() => void remove()}>Remove</button>
             </div>

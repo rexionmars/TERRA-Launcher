@@ -17,6 +17,7 @@ import climateRiskMark from "./assets/terra-clima-risk.png";
 import illegalMiningMark from "./assets/terra-illegal-mining.png";
 import ProfilePage from "./ProfilePage";
 import {
+  AppsIcon,
   CloseIcon,
   DeleteIcon,
   EyeIcon,
@@ -26,7 +27,9 @@ import {
   RefreshIcon,
   ReleaseIcon,
   RepositoryIcon,
+  ResearchIcon,
   SaveIcon,
+  SidebarIcon,
   SignInIcon,
   SignOutIcon,
   UserIcon,
@@ -36,6 +39,7 @@ import "./App.css";
 type AccountInfo = main.AccountInfo;
 type AppInfo = main.AppInfo;
 type LauncherState = main.LauncherState;
+type PageId = "applications" | "research" | "profile";
 
 type ResearchProgram = {
   id: string;
@@ -46,26 +50,29 @@ type ResearchProgram = {
 };
 
 const HIDDEN_PROGRAMS_STORAGE_KEY = "terra.hiddenResearchPrograms";
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "terra.sidebarCollapsed";
 
 function loadHiddenPrograms(): Record<string, boolean> {
   try {
     const raw = window.localStorage.getItem(HIDDEN_PROGRAMS_STORAGE_KEY);
-    if (!raw) {
-      return {};
-    }
+    if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return {};
-    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
     const result: Record<string, boolean> = {};
     for (const [key, value] of Object.entries(parsed)) {
-      if (typeof value === "boolean") {
-        result[key] = value;
-      }
+      if (typeof value === "boolean") result[key] = value;
     }
     return result;
   } catch {
     return {};
+  }
+}
+
+function loadSidebarCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
   }
 }
 
@@ -94,12 +101,8 @@ const researchPrograms: ResearchProgram[] = [
 ];
 
 function errorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  if (typeof error === "string") {
-    return error;
-  }
+  if (error instanceof Error) return error.message;
+  if (typeof error === "string") return error;
   return "Unexpected error.";
 }
 
@@ -113,13 +116,9 @@ function accountInitials(name: string): string {
 }
 
 function formatDate(value: string): string {
-  if (!value) {
-    return "—";
-  }
+  if (!value) return "—";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
+  if (Number.isNaN(date.getTime())) return "—";
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "short",
@@ -171,9 +170,7 @@ function statusTone(app: AppInfo): string {
 }
 
 function installedLabel(app: AppInfo): string {
-  if (!app.installed) {
-    return "Not installed";
-  }
+  if (!app.installed) return "Not installed";
   return app.installedVersion ? formatVersion(app.installedVersion) : "Unknown";
 }
 
@@ -182,12 +179,8 @@ function isMissingValue(value: string): boolean {
 }
 
 function latestLabel(app: AppInfo): string {
-  if (app.latestVersion) {
-    return formatVersion(app.latestVersion);
-  }
-  if (app.status === "no-release") {
-    return "None";
-  }
+  if (app.latestVersion) return formatVersion(app.latestVersion);
+  if (app.status === "no-release") return "None";
   return "—";
 }
 
@@ -234,13 +227,11 @@ function stateBlock(app: AppInfo): StateBlock | null {
 
 function StatePanel({ app }: { app: AppInfo }) {
   const block = stateBlock(app);
-  if (!block) {
-    return null;
-  }
+  if (!block) return null;
   return (
-    <div className={`state-panel state-panel--${block.tone}`}>
-      <span className="state-panel__title">{block.title}</span>
-      <span className="state-panel__detail">{block.detail}</span>
+    <div className={`state-callout state-callout--${block.tone}`}>
+      <span className="state-callout__title">{block.title}</span>
+      <span className="state-callout__detail">{block.detail}</span>
     </div>
   );
 }
@@ -252,12 +243,46 @@ function releaseNotesLabel(app: AppInfo): string {
 }
 
 function releaseNotesText(app: AppInfo): string {
-  if (app.releaseNotes) {
-    return app.releaseNotes;
-  }
+  if (app.releaseNotes) return app.releaseNotes;
   return app.latestVersion
     ? "This release has no notes."
     : "No release has been published.";
+}
+
+function pageTitle(page: PageId): string {
+  switch (page) {
+    case "applications":
+      return "Applications";
+    case "research":
+      return "Research";
+    case "profile":
+      return "Profile";
+  }
+}
+
+function AppSkeleton() {
+  return (
+    <div className="app-grid" aria-busy="true" aria-label="Reading application state">
+      {[0, 1].map((item) => (
+        <div className="app-card app-card--skeleton" key={item}>
+          <div className="skeleton-row">
+            <div className="skeleton skeleton--icon" />
+            <div className="skeleton-stack">
+              <div className="skeleton skeleton--title" />
+              <div className="skeleton skeleton--subtitle" />
+            </div>
+          </div>
+          <div className="skeleton-facts">
+            <div className="skeleton skeleton--line" />
+            <div className="skeleton skeleton--line" />
+            <div className="skeleton skeleton--line" />
+          </div>
+          <div className="skeleton skeleton--body" />
+          <div className="skeleton skeleton--body-short" />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function App() {
@@ -268,15 +293,18 @@ function App() {
   const accountMutation = useRef(false);
   const workspace = useRef<HTMLDivElement>(null);
   const signOutDialog = useRef<HTMLDialogElement>(null);
-  const profileTrigger = useRef<HTMLButtonElement>(null);
-  const railProfile = useRef<HTMLButtonElement>(null);
+  const sidebarProfileRef = useRef<HTMLButtonElement>(null);
   const [signOutError, setSignOutError] = useState<string | null>(null);
-  const [activePage, setActivePage] = useState<"applications" | "profile">("applications");
+  const [activePage, setActivePage] = useState<PageId>("applications");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(loadSidebarCollapsed);
+  const [scrolled, setScrolled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editingApp, setEditingApp] = useState<AppInfo | null>(null);
   const [hiddenPrograms, setHiddenPrograms] = useState<Record<string, boolean>>(loadHiddenPrograms);
+  const [pathDraft, setPathDraft] = useState("");
+  const [pathError, setPathError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -285,8 +313,14 @@ function App() {
       // Ignore storage quota or access errors.
     }
   }, [hiddenPrograms]);
-  const [pathDraft, setPathDraft] = useState("");
-  const [pathError, setPathError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, sidebarCollapsed ? "1" : "0");
+    } catch {
+      // Ignore storage quota or access errors.
+    }
+  }, [sidebarCollapsed]);
 
   const load = useCallback(async (force: boolean) => {
     setError(null);
@@ -308,9 +342,7 @@ function App() {
   }, []);
 
   const refreshAccount = useCallback(async () => {
-    if (accountMutation.current) {
-      return;
-    }
+    if (accountMutation.current) return;
     const request = ++accountRequest.current;
     try {
       const nextAccount = await GetAccount();
@@ -319,8 +351,16 @@ function App() {
       }
     } catch (readError) {
       if (request === accountRequest.current) {
-        setAccount({ id: "", signedIn: false, displayName: "", email: "", avatarUri: "",
-          coverUri: "", badgeUri: "", error: errorMessage(readError) });
+        setAccount({
+          id: "",
+          signedIn: false,
+          displayName: "",
+          email: "",
+          avatarUri: "",
+          coverUri: "",
+          badgeUri: "",
+          error: errorMessage(readError),
+        });
       }
     }
   }, []);
@@ -353,19 +393,22 @@ function App() {
     try {
       await runAccountAction(() => SignOut(account.id));
       signOutDialog.current?.close();
-    } catch (error) {
-      setSignOutError(errorMessage(error));
+    } catch (err) {
+      setSignOutError(errorMessage(err));
     }
   };
 
-  const openProfile = () => {
-    setActivePage("profile");
-    void refreshAccount();
+  const navigateTo = (page: PageId) => {
+    setActivePage(page);
+    if (page === "profile") {
+      void refreshAccount();
+    }
   };
 
   useLayoutEffect(() => {
     if (workspace.current) {
       workspace.current.scrollTop = 0;
+      setScrolled(false);
     }
   }, [activePage]);
 
@@ -388,11 +431,7 @@ function App() {
       } else if (activePage === "profile" && !accountBusy) {
         event.preventDefault();
         setActivePage("applications");
-        requestAnimationFrame(() => {
-          const rail = railProfile.current;
-          const target = rail && rail.getClientRects().length > 0 ? rail : profileTrigger.current;
-          target?.focus({ preventScroll: true });
-        });
+        requestAnimationFrame(() => sidebarProfileRef.current?.focus({ preventScroll: true }));
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -433,9 +472,7 @@ function App() {
   };
 
   const savePath = async () => {
-    if (!editingApp) {
-      return;
-    }
+    if (!editingApp) return;
     setError(null);
     setPathError(null);
     try {
@@ -446,115 +483,198 @@ function App() {
       }
       setEditingApp(null);
       await load(false);
-    } catch (pathError) {
-      setPathError(errorMessage(pathError));
+    } catch (err) {
+      setPathError(errorMessage(err));
     }
   };
 
   const clearPath = async () => {
-    if (!editingApp) {
-      return;
-    }
+    if (!editingApp) return;
     setError(null);
     setPathError(null);
     try {
       await ClearCustomPath(editingApp.id);
       setEditingApp(null);
       await load(false);
-    } catch (pathError) {
-      setPathError(errorMessage(pathError));
+    } catch (err) {
+      setPathError(errorMessage(err));
     }
   };
 
   const apps = state?.apps ?? [];
   const installedCount = apps.filter((app) => app.installed).length;
   const updateCount = apps.filter((app) => app.updateAvailable).length;
+  const errorCount = apps.filter((app) => app.status === "error").length;
 
   return (
-    <div className="app-shell">
-      <aside className="rail" aria-label="TERRA Launcher">
-        <span className="rail__rule" />
-        <span className="rail__label">Launcher</span>
-        <span className="rail__spacer" />
-        <div className="rail__actions">
-          <button
-            className="rail__action"
-            type="button"
-            title={refreshing ? "Checking for updates…" : "Check for updates"}
-            aria-label="Check for updates"
-            onClick={() => void load(true)}
-            disabled={loading || refreshing}
-            aria-busy={refreshing}
-          >
-            <RefreshIcon className={refreshing ? "icon--spinning" : undefined} />
-          </button>
-          {account?.signedIn && (
-            <button
-              className="rail__action rail__action--danger"
-              type="button"
-              title="Sign out of TERRA"
-              aria-label="Sign out of TERRA"
-              disabled={accountBusy}
-              onClick={requestSignOut}
-            >
-              <SignOutIcon />
-            </button>
-          )}
-        </div>
-        <button
-          ref={railProfile}
-          className={[
-            "rail__account",
-            account?.signedIn ? "" : "rail__account--empty",
-            account?.error ? "rail__account--error" : "",
-            activePage === "profile" ? "rail__account--active" : "",
-          ].filter(Boolean).join(" ")}
-          type="button"
-          title={account?.signedIn
-            ? `Open profile · ${account.displayName || "TERRA user"}`
-            : "Sign in or create an account"}
-          aria-label={account?.signedIn ? "Open profile" : "Sign in or create an account"}
-          aria-current={activePage === "profile" ? "page" : undefined}
-          onClick={openProfile}
-        >
-          {account?.signedIn ? (
-            account.avatarUri
-              ? <img src={account.avatarUri} alt="" />
-              : <span>{accountInitials(account.displayName)}</span>
-          ) : (
-            <SignInIcon />
-          )}
-        </button>
-        <span className="rail__version">{formatVersion(state?.version ?? "")}</span>
-      </aside>
-
-      <div className="workspace" ref={workspace}>
-        <header className="topbar">
-          <div className="topbar__brand">
-            <img className="topbar__logo" src={terraLogo} alt="" />
-            <div className="topbar__title">
-              <h1>TERRA Open Initiative</h1>
-              <p className="topbar__description">
-                An independent, nongovernmental initiative dedicated to the development of scientific research and tools for Earth Observation and Remote Sensing, with applications addressing challenges associated with the United Nations Sustainable Development Goals (SDGs).
-              </p>
+    <div className={sidebarCollapsed ? "app-shell app-shell--collapsed" : "app-shell"}>
+      {/* ── Functional Layer: Liquid Glass Sidebar (macOS HIG, max 2 levels, no critical bottom controls) ── */}
+      <aside className="sidebar" aria-label="TERRA Launcher navigation">
+        <div className="sidebar__top">
+          <div className="sidebar__brand">
+            <img className="sidebar__logo" src={terraLogo} alt="" />
+            <div className="sidebar__brand-text">
+              <span className="sidebar__name">TERRA</span>
+              <span className="sidebar__sub">Launcher</span>
             </div>
           </div>
-          <div className="topbar__actions">
-            {activePage === "applications" && (
+          <button
+            className="icon-btn"
+            type="button"
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setSidebarCollapsed((value) => !value)}
+          >
+            <SidebarIcon />
+          </button>
+        </div>
+
+        <nav className="sidebar__nav" aria-label="Primary">
+          <div className="sidebar__group">
+            <span className="sidebar__group-label">Workspace</span>
+            <button
+              className={activePage === "applications" ? "nav-item nav-item--active" : "nav-item"}
+              type="button"
+              aria-current={activePage === "applications" ? "page" : undefined}
+              title="Applications"
+              onClick={() => navigateTo("applications")}
+            >
+              <AppsIcon />
+              <span className="nav-item__label">Applications</span>
+              {updateCount > 0 && (
+                <span className="nav-item__badge nav-item__badge--accent" aria-label={`${updateCount} updates`}>
+                  {updateCount}
+                </span>
+              )}
+            </button>
+            <button
+              className={activePage === "research" ? "nav-item nav-item--active" : "nav-item"}
+              type="button"
+              aria-current={activePage === "research" ? "page" : undefined}
+              title="Research"
+              onClick={() => navigateTo("research")}
+            >
+              <ResearchIcon />
+              <span className="nav-item__label">Research</span>
+              <span className="nav-item__badge">{researchPrograms.length}</span>
+            </button>
+          </div>
+
+          <div className="sidebar__group">
+            <span className="sidebar__group-label">Account</span>
+            <button
+              ref={sidebarProfileRef}
+              className={[
+                "nav-item",
+                "nav-item--profile",
+                activePage === "profile" ? "nav-item--active" : "",
+                account?.error ? "nav-item--error" : "",
+              ].filter(Boolean).join(" ")}
+              type="button"
+              aria-current={activePage === "profile" ? "page" : undefined}
+              title={account?.signedIn
+                ? `Profile · ${account.displayName || "TERRA user"}`
+                : "Sign in or create an account"}
+              onClick={() => navigateTo("profile")}
+            >
+              <span className="nav-avatar" aria-hidden="true">
+                {account?.signedIn ? (
+                  account.avatarUri
+                    ? <img src={account.avatarUri} alt="" />
+                    : <span>{accountInitials(account.displayName)}</span>
+                ) : (
+                  <UserIcon />
+                )}
+              </span>
+              <span className="nav-item__stack">
+                <span className="nav-item__label">
+                  {account?.signedIn ? account.displayName || "TERRA user" : "Sign in"}
+                </span>
+                <span className="nav-item__meta">
+                  {account?.signedIn ? "Profile & tokens" : "Local account"}
+                </span>
+              </span>
+            </button>
+          </div>
+        </nav>
+
+        <span className="sidebar__spacer" />
+
+        {/* Quiet non-critical metadata near the bottom safe area */}
+        <div className="sidebar__foot">
+          <span className="sidebar__version">{formatVersion(state?.version ?? "")}</span>
+        </div>
+      </aside>
+
+      {/* ── Content Stage with Sticky Liquid Glass Toolbar ── */}
+      <div
+        className="workspace"
+        ref={workspace}
+        onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 4)}
+      >
+        <header className={scrolled ? "toolbar toolbar--scrolled" : "toolbar"}>
+          <div className="toolbar__leading">
+            {sidebarCollapsed && (
               <button
-                ref={profileTrigger}
-                className="toolbar-icon toolbar-icon--compact"
+                className="icon-btn toolbar__expand"
                 type="button"
-                title={account?.signedIn ? "Profile" : "Sign in or create an account"}
-                aria-label={account?.signedIn ? "Open profile" : "Sign in or create an account"}
-                onClick={openProfile}
+                aria-label="Expand sidebar"
+                title="Expand sidebar"
+                onClick={() => setSidebarCollapsed(false)}
               >
-                {account?.signedIn ? <UserIcon /> : <SignInIcon />}
+                <SidebarIcon />
               </button>
             )}
-            {account?.signedIn && (
+            <h1 className="toolbar__title">{pageTitle(activePage)}</h1>
+
+            {/* Compact segmented switcher shown only when sidebar hides on narrow windows */}
+            <nav className="segmented-nav" aria-label="Compact navigation">
               <button
-                className="toolbar-icon toolbar-icon--compact"
+                type="button"
+                className={activePage === "applications" ? "segmented-nav__item segmented-nav__item--active" : "segmented-nav__item"}
+                aria-current={activePage === "applications" ? "page" : undefined}
+                onClick={() => navigateTo("applications")}
+              >
+                Apps
+              </button>
+              <button
+                type="button"
+                className={activePage === "research" ? "segmented-nav__item segmented-nav__item--active" : "segmented-nav__item"}
+                aria-current={activePage === "research" ? "page" : undefined}
+                onClick={() => navigateTo("research")}
+              >
+                Research
+              </button>
+              <button
+                type="button"
+                className={activePage === "profile" ? "segmented-nav__item segmented-nav__item--active" : "segmented-nav__item"}
+                aria-current={activePage === "profile" ? "page" : undefined}
+                onClick={() => navigateTo("profile")}
+              >
+                {account?.signedIn ? "Profile" : "Sign in"}
+              </button>
+            </nav>
+          </div>
+
+          {/* Monochromatic glass toolbar actions (HIG: reserve accent fill for primary action only) */}
+          <div className="toolbar__actions">
+            {activePage === "applications" && (
+              <button
+                className="icon-btn"
+                type="button"
+                title={refreshing ? "Checking for updates…" : "Check for updates"}
+                aria-label="Check for updates"
+                onClick={() => void load(true)}
+                disabled={loading || refreshing}
+                aria-busy={refreshing}
+              >
+                <RefreshIcon className={refreshing ? "icon--spinning" : undefined} />
+              </button>
+            )}
+            {account?.signedIn ? (
+              <button
+                className="icon-btn"
                 type="button"
                 title="Sign out of TERRA"
                 aria-label="Sign out of TERRA"
@@ -563,96 +683,220 @@ function App() {
               >
                 <SignOutIcon />
               </button>
-            )}
-            <button
-              className="toolbar-icon toolbar-icon--compact"
-              type="button"
-              title={refreshing ? "Checking for updates…" : "Check for updates"}
-              aria-label="Check for updates"
-              onClick={() => void load(true)}
-              disabled={loading || refreshing}
-              aria-busy={refreshing}
-            >
-              <RefreshIcon className={refreshing ? "icon--spinning" : undefined} />
-            </button>
+            ) : activePage !== "profile" ? (
+              <button
+                className="icon-btn"
+                type="button"
+                title="Sign in or create an account"
+                aria-label="Sign in or create an account"
+                onClick={() => navigateTo("profile")}
+              >
+                <SignInIcon />
+              </button>
+            ) : null}
           </div>
         </header>
 
-        {activePage === "profile" ? (
-          <ProfilePage
-            account={account}
-            busy={accountBusy}
-            runAccountAction={runAccountAction}
-            onRetry={() => void refreshAccount()}
-            appNames={Object.fromEntries(apps.map((app) => [app.id, app.name]))}
-          />
-        ) : (
-          <>
-            {error && (
-              <div className="alert" role="alert">
-                <span className="alert__text">{error}</span>
-                <button
-                  className="button button--quiet button--small"
-                  type="button"
-                  onClick={() => setError(null)}
-                >
-                  Dismiss
-                </button>
+        <div className="workspace__inner">
+          {activePage === "profile" ? (
+            <ProfilePage
+              account={account}
+              busy={accountBusy}
+              runAccountAction={runAccountAction}
+              onRetry={() => void refreshAccount()}
+              appNames={Object.fromEntries(apps.map((app) => [app.id, app.name]))}
+            />
+          ) : activePage === "research" ? (
+            <section className="page-view" aria-labelledby="research-intro-title">
+              <div className="page-intro">
+                <h2 id="research-intro-title" className="page-intro__title">Research Programs</h2>
+                <p className="page-intro__desc">
+                  Scientific initiatives combining Earth observation, geospatial analysis, and causal inference across the Brazilian Amazon.
+                </p>
               </div>
-            )}
 
-            <div className="section-header">
-              <h2 className="section-title section-title--icon" id="applications-title">
-                Applications
-              </h2>
-              {apps.length > 0 && (
-                <div className="section-summary" aria-label="Applications summary">
-                  <span>{installedCount}/{apps.length} installed</span>
-                  {updateCount > 0 && (
-                    <span className="section-summary__accent">
-                      {updateCount} {updateCount === 1 ? "update" : "updates"}
-                    </span>
-                  )}
+              <div className="research-grid">
+                {researchPrograms.map((program) => {
+                  const isHidden = Boolean(hiddenPrograms[program.id]);
+                  return (
+                    <article
+                      className={isHidden ? "program-card program-card--hidden" : "program-card"}
+                      key={program.id}
+                    >
+                      <button
+                        className="program-card__toggle"
+                        type="button"
+                        aria-pressed={isHidden}
+                        aria-label={isHidden ? `Show ${program.name}` : `Hide ${program.name}`}
+                        title={isHidden ? "Show details" : "Hide details"}
+                        onClick={() =>
+                          setHiddenPrograms((prev) => ({
+                            ...prev,
+                            [program.id]: !prev[program.id],
+                          }))
+                        }
+                      >
+                        {isHidden ? <EyeOffIcon /> : <EyeIcon />}
+                      </button>
+                      <div className="program-card__content" aria-hidden={isHidden}>
+                        <div className="program-card__header">
+                          <img className="program-card__icon" src={program.icon} alt="" />
+                          <div className="program-card__heading">
+                            <h3>{program.name}</h3>
+                          </div>
+                        </div>
+                        <p className="program-card__description">{program.description}</p>
+                        <ul className="program-card__topics" aria-label="Research topics">
+                          {program.topics.split(" · ").map((topic) => (
+                            <li key={topic}>{topic}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ) : (
+            <section className="page-view" aria-labelledby="apps-intro-title">
+              {error && (
+                <div className="alert" role="alert">
+                  <span className="alert__text">{error}</span>
+                  <button
+                    className="button button--quiet button--small"
+                    type="button"
+                    onClick={() => setError(null)}
+                  >
+                    Dismiss
+                  </button>
                 </div>
               )}
-            </div>
 
-            {loading && !state ? (
-              <div className="loading">
-                <span className="spinner" />
-                <span>Reading application state…</span>
+              <div className="page-intro page-intro--compact">
+                <div className="page-intro__brand">
+                  <img className="page-intro__logo" src={terraLogo} alt="" />
+                  <div>
+                    <h2 id="apps-intro-title" className="page-intro__title">TERRA Open Initiative</h2>
+                    <p className="page-intro__desc">
+                      Independent scientific research and tools for Earth Observation, Remote Sensing, and the United Nations SDGs.
+                    </p>
+                  </div>
+                </div>
               </div>
-            ) : (
-              <main className="application-list" aria-labelledby="applications-title" aria-busy={loading || refreshing}>
-                {apps.map((app) => {
-                  const installedText = installedLabel(app);
-                  const latestText = latestLabel(app);
-                  const publishedText = formatDate(app.publishedAt);
-                  const canOpen = Boolean(app.installed && app.installPath);
 
-                  return (
-                    <article className="application" key={app.id}>
-                      <header className="application__header">
-                        <div className="application__brand">
-                          <img className="application__icon" src={icons[app.id]} alt="" />
-                          <div className="application__identity">
-                            <div className="application__title-row">
+              {/* ── Macro Summary Strip (unified hairline container, no nested boxes) ── */}
+              {apps.length > 0 && (
+                <div className="metrics-strip" role="region" aria-label="Applications summary">
+                  <div className="metrics-strip__cell">
+                    <span className="metrics-strip__label">Installed</span>
+                    <span className="metrics-strip__value">
+                      {installedCount}
+                      <span className="metrics-strip__denom"> / {apps.length}</span>
+                    </span>
+                  </div>
+                  <div className="metrics-strip__cell">
+                    <span className="metrics-strip__label">Updates</span>
+                    <span className={updateCount > 0 ? "metrics-strip__value metrics-strip__value--accent" : "metrics-strip__value"}>
+                      {updateCount}
+                    </span>
+                  </div>
+                  <div className="metrics-strip__cell">
+                    <span className="metrics-strip__label">Health</span>
+                    <span className={errorCount > 0 ? "metrics-strip__value metrics-strip__value--danger" : "metrics-strip__value metrics-strip__value--ok"}>
+                      {errorCount > 0 ? `${errorCount} error` : "Ready"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {loading && !state ? (
+                <AppSkeleton />
+              ) : (
+                <main className="app-grid" aria-label="Applications" aria-busy={loading || refreshing}>
+                  {apps.map((app) => {
+                    const installedText = installedLabel(app);
+                    const latestText = latestLabel(app);
+                    const publishedText = formatDate(app.publishedAt);
+                    const canOpen = Boolean(app.installed && app.installPath);
+
+                    return (
+                      <article className="app-card" key={app.id}>
+                        <header className="app-card__header">
+                          <img className="app-card__icon" src={icons[app.id]} alt="" />
+                          <div className="app-card__identity">
+                            <div className="app-card__title-row">
                               <h3>{app.name}</h3>
+                              {app.development && (
+                                <span className="status status--dev" title="Local development build">
+                                  Dev
+                                </span>
+                              )}
+                            </div>
+                            <div className="app-card__meta-row">
                               <span className={`status status--${statusTone(app)}`}>
                                 <span className="status__dot" />
                                 {statusLabel(app)}
                               </span>
-                              {app.development && (
-                                <span className="status status--dev" title="Local development build">
-                                  Development
-                                </span>
-                              )}
                             </div>
-                            <p className="application__tagline">{app.tagline}</p>
                           </div>
+                        </header>
+
+                        <p className="app-card__tagline">{app.tagline}</p>
+
+                        <dl className="facts">
+                          <div>
+                            <dt>Installed</dt>
+                            <dd
+                              className={isMissingValue(installedText) ? "value--missing" : undefined}
+                              title={installedText}
+                            >
+                              {installedText}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Latest</dt>
+                            <dd
+                              className={isMissingValue(latestText) ? "value--missing" : undefined}
+                              title={latestText}
+                            >
+                              {latestText}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Published</dt>
+                            <dd
+                              className={isMissingValue(publishedText) ? "value--missing" : undefined}
+                              title={publishedText}
+                            >
+                              {publishedText}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <div className="app-card__body">
+                          <p className="app-card__description">{app.description}</p>
+                          <StatePanel app={app} />
+                          {!canOpen && !app.error && (
+                            <p className="app-card__readiness">
+                              Install from the {app.latestVersion ? "release page" : "repository"} or configure an existing binary with Set path.
+                            </p>
+                          )}
                         </div>
 
-                        <div className="application__actions">
+                        <div className="app-card__provenance">
+                          {(app.customPath || app.installPath) && (
+                            <p className="custom-path" title={app.customPath || app.installPath}>
+                              <strong>{app.customPath ? "Custom" : "Path"}</strong>
+                              <span>{app.customPath || app.installPath}</span>
+                            </p>
+                          )}
+                          <details className="release-notes">
+                            <summary>{releaseNotesLabel(app)}</summary>
+                            <pre>{releaseNotesText(app)}</pre>
+                          </details>
+                        </div>
+
+                        <footer className="app-card__actions">
                           <button
                             className="button button--quiet"
                             type="button"
@@ -672,7 +916,7 @@ function App() {
                             }}
                           >
                             {app.latestVersion ? <ReleaseIcon /> : <RepositoryIcon />}
-                            {app.latestVersion ? "Release page" : "Repository"}
+                            {app.latestVersion ? "Release" : "Repository"}
                           </button>
                           <button
                             className="button button--primary"
@@ -683,130 +927,25 @@ function App() {
                           >
                             <OpenIcon /> Open
                           </button>
-                        </div>
-                      </header>
-
-                      <dl className="facts">
-                        <div>
-                          <dt>Installed</dt>
-                          <dd
-                            className={isMissingValue(installedText) ? "value--missing" : undefined}
-                            title={installedText}
-                          >
-                            {installedText}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Latest release</dt>
-                          <dd
-                            className={isMissingValue(latestText) ? "value--missing" : undefined}
-                            title={latestText}
-                          >
-                            {latestText}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Published</dt>
-                          <dd
-                            className={isMissingValue(publishedText) ? "value--missing" : undefined}
-                            title={publishedText}
-                          >
-                            {publishedText}
-                          </dd>
-                        </div>
-                      </dl>
-
-                      <div className="application__body">
-                        <p className="application__description">{app.description}</p>
-                        <StatePanel app={app} />
-                        {!canOpen && !app.error && (
-                          <p className="application__readiness">
-                            To launch locally, install from the {app.latestVersion ? "release page" : "repository"} or configure an existing binary with Set path.
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="application__provenance">
-                        {(app.customPath || app.installPath) && (
-                          <p className="custom-path" title={app.customPath || app.installPath}>
-                            <strong>{app.customPath ? "Custom path" : "Install path"}</strong>
-                            <span>{app.customPath || app.installPath}</span>
-                          </p>
-                        )}
-
-                        <details className="release-notes">
-                          <summary>{releaseNotesLabel(app)}</summary>
-                          <pre>{releaseNotesText(app)}</pre>
-                        </details>
-                      </div>
-                    </article>
-                  );
-                })}
-              </main>
-            )}
-
-            <section className="research-section" aria-labelledby="research-title">
-              <div className="section-header">
-                <h2 className="section-title section-title--icon" id="research-title">
-                  Research
-                </h2>
-                <div className="section-summary">
-                  <span>{researchPrograms.length} programs</span>
-                </div>
-              </div>
-              <div className="research-list">
-                {researchPrograms.map((program) => {
-                  const isHidden = Boolean(hiddenPrograms[program.id]);
-                  return (
-                    <article
-                      className={isHidden ? "research-program research-program--hidden" : "research-program"}
-                      key={program.id}
-                    >
-                      <button
-                        className="research-program__visibility"
-                        type="button"
-                        aria-pressed={isHidden}
-                        aria-label={isHidden ? `Show ${program.name}` : `Hide ${program.name}`}
-                        title={isHidden ? "Show details" : "Hide details"}
-                        onClick={() =>
-                          setHiddenPrograms((prev) => ({
-                            ...prev,
-                            [program.id]: !prev[program.id],
-                          }))
-                        }
-                      >
-                        {isHidden ? <EyeOffIcon /> : <EyeIcon />}
-                      </button>
-                      <div className="research-program__content" aria-hidden={isHidden}>
-                        <header className="research-program__header">
-                          <img className="research-program__icon" src={program.icon} alt="" />
-                          <div className="research-program__heading">
-                            <h3>{program.name}</h3>
-                            <ul className="research-program__topics" aria-label="Research topics">
-                              {program.topics.split(" · ").map((topic) => (
-                                <li key={topic}>{topic}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        </header>
-                        <p className="research-program__description">{program.description}</p>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                        </footer>
+                      </article>
+                    );
+                  })}
+                </main>
+              )}
             </section>
-          </>
-        )}
-
-        <footer className="footer">
-          <span>TERRA Launcher {formatVersion(state?.version ?? "")}</span>
-        </footer>
+          )}
+        </div>
       </div>
 
-      <dialog ref={signOutDialog} className="session-dialog" aria-labelledby="signout-title"
+      {/* ── Native Confirmation Dialog (Liquid Glass Regular) ── */}
+      <dialog
+        ref={signOutDialog}
+        className="session-dialog"
+        aria-labelledby="signout-title"
         aria-describedby="signout-warning"
-        onCancel={(event) => { if (accountBusy) event.preventDefault(); }}>
+        onCancel={(event) => { if (accountBusy) event.preventDefault(); }}
+      >
         <h2 id="signout-title">Sign out of TERRA?</h2>
         <p id="signout-warning">
           This signs out of your TERRA account everywhere on this device. The shared session in
@@ -814,17 +953,27 @@ function App() {
         </p>
         {signOutError && <p className="profile-feedback--error" role="alert">{signOutError}</p>}
         <div className="session-dialog__actions">
-          <button className="button button--ghost" type="button" autoFocus
-            disabled={accountBusy} onClick={() => signOutDialog.current?.close()}>
+          <button
+            className="button button--ghost"
+            type="button"
+            autoFocus
+            disabled={accountBusy}
+            onClick={() => signOutDialog.current?.close()}
+          >
             Cancel
           </button>
-          <button className="button button--danger" type="button"
-            disabled={accountBusy} onClick={() => void confirmSignOut()}>
+          <button
+            className="button button--danger"
+            type="button"
+            disabled={accountBusy}
+            onClick={() => void confirmSignOut()}
+          >
             {accountBusy ? "Signing out…" : "Sign out"}
           </button>
         </div>
       </dialog>
 
+      {/* ── Custom Path Modal (Liquid Glass Regular) ── */}
       {editingApp && (
         <div
           className="modal-backdrop"
@@ -842,7 +991,7 @@ function App() {
               <img src={icons[editingApp.id]} alt="" />
               <h2 id="path-title">Set application path</h2>
               <button
-                className="icon-button"
+                className="icon-btn"
                 type="button"
                 aria-label="Close"
                 onClick={() => setEditingApp(null)}
