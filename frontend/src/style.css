@@ -1,17 +1,24 @@
 :root {
   color-scheme: dark;
 
-  /* Graphite and semantic colors from TERRA-notation/frontend/src/index.css. */
-  --p-sunk: 22 22 22;
-  --p-ink: 31 31 31;
-  --p-control: 31 31 31;
-  --p-surface: 32 32 32;
-  --p-head: 38 38 38;
-  --p-raised: 48 48 48;
-  --p-line: 82 82 82;
-  --p-line-strong: 115 115 115;
-  --p-muted: 163 163 163;
-  --p-text: 244 244 244;
+  /* ── Neutral Graphite Ramp (Dark Mode Elevation: base → elevated) ── */
+  --p-sunk: 20 20 22;
+  --p-ink: 28 28 30;
+  --p-control: 34 34 37;
+  --p-surface: 32 32 35;
+  --p-head: 40 40 44;
+  --p-raised: 50 50 55;
+
+  /* ── Borders & Hairlines ── */
+  --p-line: 92 92 98;
+  --p-line-strong: 132 132 140;
+
+  /* ── Text & Vibrant Labels (≥ 4.5:1 floor, targeting 7:1 on small text) ── */
+  --p-muted: 174 174 180;
+  --p-subtle: 142 142 147;
+  --p-text: 244 244 246;
+
+  /* ── Semantic Accents (TERRA + Apple System Dark compatibility) ── */
   --p-accent: 15 98 254;
   --p-accent-quiet: 120 169 255;
   --p-activity: 66 190 101;
@@ -19,25 +26,87 @@
   --p-danger-quiet: 255 131 137;
   --p-warning: 241 194 27;
 
+  /* ── Surface Aliases ── */
   --s-app: rgb(var(--p-sunk));
-  --s-hover: rgb(255 255 255 / 0.07);
-  --s-selected: rgb(var(--p-accent-quiet) / 0.14);
-  --primary-foreground: #fff;
-  --destructive-foreground: #fff;
+  --s-hover: rgb(255 255 255 / 0.08);
+  --s-active: rgb(255 255 255 / 0.12);
+  --s-selected: rgb(var(--p-accent-quiet) / 0.15);
+  --s-divider: rgb(255 255 255 / 0.09);
+  --s-divider-subtle: rgb(255 255 255 / 0.06);
+
+  /* ── Liquid Glass Materials (Functional Layer Only) ── */
+  --glass-bg: rgb(28 28 31 / 0.72);
+  --glass-bg-toolbar: rgb(22 22 25 / 0.76);
+  --glass-bg-elevated: rgb(38 38 42 / 0.84);
+  --glass-border: rgb(255 255 255 / 0.1);
+  --glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.09);
+  --glass-blur: blur(26px) saturate(180%);
+  --glass-clear-bg: rgb(16 16 18 / 0.56);
+  --glass-dim: rgb(0 0 0 / 0.35);
+
+  --primary-foreground: #ffffff;
+  --destructive-foreground: #ffffff;
   --ring: rgb(var(--p-accent-quiet));
 
-  --font-display: "Exo 2", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* ── Typography (macOS HIG Scale, strict ≥ 10px floor) ── */
+  --font-display: "Exo 2", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
+  --text-large-title: 26px;
+  --text-title-1: 22px;
+  --text-title-2: 17px;
+  --text-title-3: 15px;
+  --text-body: 13px;
+  --text-callout: 12px;
+  --text-subhead: 11px;
+  --text-footnote: 10px;
+
+  /* ── Radii Discipline (3 radii across the entire app) ── */
   --radius-xs: 2px;
-  --radius-sm: 5px;
-  --radius-md: 9px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  /* ── Layout Dimensions ── */
+  --sidebar-width: 228px;
+  --toolbar-height: 54px;
+  --content-max: 1140px;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Accessibility: Increased Contrast (macOS 4-context matrix) ── */
+@media (prefers-contrast: more) {
+  :root {
+    --p-line: 148 148 156;
+    --p-line-strong: 196 196 204;
+    --p-muted: 212 212 218;
+    --p-subtle: 184 184 192;
+    --p-text: 255 255 255;
+    --p-accent-quiet: 158 196 255;
+    --p-danger-quiet: 255 162 167;
+    --s-divider: rgb(255 255 255 / 0.22);
+    --s-divider-subtle: rgb(255 255 255 / 0.16);
+    --glass-border: rgb(255 255 255 / 0.26);
+    --glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.18);
+    --glass-bg: rgb(24 24 27 / 0.92);
+    --glass-bg-toolbar: rgb(20 20 22 / 0.94);
+    --glass-bg-elevated: rgb(36 36 40 / 0.96);
+  }
+}
+
+/* ── Accessibility: Reduce Transparency ── */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: rgb(var(--p-ink));
+    --glass-bg-toolbar: rgb(var(--p-sunk));
+    --glass-bg-elevated: rgb(var(--p-raised));
+    --glass-clear-bg: rgb(var(--p-ink));
+    --glass-blur: none;
+  }
 }
 
 *,
@@ -49,6 +118,7 @@
 html,
 body,
 #root {
+  height: 100%;
   min-height: 100%;
 }
 
@@ -59,12 +129,14 @@ html {
 body {
   margin: 0;
   min-width: 320px;
+  overflow: hidden;
   background-color: var(--s-app);
   color: rgb(var(--p-text));
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--text-body);
   font-optical-sizing: auto;
-  line-height: 1.5;
+  line-height: 1.48;
+  letter-spacing: -0.006em;
 }
 
 button,
@@ -79,7 +151,7 @@ button {
 }
 
 ::selection {
-  background: rgb(var(--p-accent) / 0.35);
+  background: rgb(var(--p-accent) / 0.38);
   color: rgb(var(--p-text));
 }
 
@@ -93,13 +165,24 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
+  border: 2.5px solid transparent;
   border-radius: 999px;
-  background: rgb(var(--p-line) / 0.55);
+  background: rgb(var(--p-line) / 0.45);
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--p-line-strong) / 0.65);
   background-clip: content-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -113,10 +113,22 @@ export default function ActivityCalendar({
       </header>
 
       <div className="activity-card">
-        <p className="activity-card__total">
-          {activity === null ? "Reading activity…" : error ? "Could not read activity."
-            : <><strong>{total}</strong> {total === 1 ? "activity" : "activities"} in the last year</>}
-        </p>
+        <div className="activity-card__head">
+          <p className="activity-card__total">
+            {activity === null ? "Reading activity…" : error ? "Could not read activity."
+              : <><strong>{total}</strong> {total === 1 ? "activity" : "activities"} in the last year</>}
+          </p>
+          {activity !== null && !error && (
+            <p className="activity-card__scope">
+              {Object.entries(totalsByApp).sort().map(([id, count], index) => (
+                <span key={id}>
+                  {index > 0 && " · "}
+                  {count} in {appNames[id] ?? id}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
 
         {activity !== null && !error && (
           <>
@@ -164,21 +176,13 @@ export default function ActivityCalendar({
                 </div>
               </div>
             </div>
-            <div className="activity-grid__legend">
+            <div className="activity-grid__legend" aria-hidden="true">
               <span>Fewer</span>
               {levels.map((value) => (
                 <span key={value} className={`activity-grid__swatch activity-grid__day--${value}`} />
               ))}
               <span>More</span>
             </div>
-            <p className="activity-card__scope">
-              {Object.entries(totalsByApp).sort().map(([id, count], index) => (
-                <span key={id}>
-                  {index > 0 && " · "}
-                  {count} in {appNames[id] ?? id}
-                </span>
-              ))}
-            </p>
           </>
         )}
       </div>

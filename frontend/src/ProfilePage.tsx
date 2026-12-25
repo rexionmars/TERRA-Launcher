@@ -10,6 +10,7 @@ import {
 import type { main } from "../wailsjs/go/models";
 import {
   CameraIcon,
+  CheckIcon,
   CloseIcon,
   DeleteIcon,
   ImageIcon,
@@ -321,7 +322,9 @@ function CoverMenu({ current, hasUpload, busy, onChoose, onUpload, onRemove }: {
             {choices.map(({ id, place }) => (
               <button key={id} type="button" role="menuitemradio" aria-checked={current === id}
                 tabIndex={-1} onClick={() => { close(); onChoose(id); }}>
-                <span className="profile-cover-menu__mark" aria-hidden="true" />
+                <span className="profile-cover-menu__mark" aria-hidden="true">
+                  {current === id && <CheckIcon />}
+                </span>
                 {place}
               </button>
             ))}
@@ -563,8 +566,10 @@ export default function ProfilePage({
       ) : account.signedIn ? (
         <div key={account.id}>
           <ProfileBanner {...{ account, busy, feedback, perform }} />
-          <ActivityCalendar accountId={account.id} appNames={appNames} />
-          <EarthdataTokenCard accountId={account.id} />
+          <div className="profile-sections">
+            <ActivityCalendar accountId={account.id} appNames={appNames} />
+            <EarthdataTokenCard accountId={account.id} />
+          </div>
         </div>
       ) : (
         <AuthForm {...{ busy, feedback, perform }} />
