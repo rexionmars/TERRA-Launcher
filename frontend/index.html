@@ -1,24 +1,29 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta content="TERRA Launcher" name="description"/>
-    <meta content="dark" name="color-scheme"/>
+    <meta content="light dark" name="color-scheme"/>
     <title>TERRA Launcher</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-    <!-- The same faces as the TERRA applications: Inter for text, Exo 2 for
-         the display face of the mark, JetBrains Mono for telemetry. -->
+    <!-- Inter for UI text, Exo 2 for display marks, JetBrains Mono for telemetry. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=JetBrains+Mono:wght@400..500&family=Exo+2:wght@500..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400..600&family=Exo+2:wght@500..700&display=swap"
       rel="stylesheet"
     />
     <style>
       html,
       body {
         margin: 0;
-        background: #141416;
+        background: #f2f2f7;
+      }
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background: #141416;
+        }
       }
     </style>
 </head>
