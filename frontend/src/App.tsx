@@ -8,13 +8,16 @@ import {
   OpenRepo,
   SetCustomPath,
   SignOut,
-} from "../wailsjs/go/main/App";
-import type { main } from "../wailsjs/go/models";
+} from "../bindings/terra-launcher/app";
+import type { AccountInfo, AppInfo, LauncherState } from "../bindings/terra-launcher/models";
 import terraLogo from "./assets/terra-open-iniciative-banner.png";
 import terraMark from "../../docs/img/marks/terra-eo-patch.png";
 import terraGroundTruth from "../../docs/img/marks/terra-ground-truth-patch.png";
 import climateRiskMark from "./assets/terra-clima-risk.png";
 import illegalMiningMark from "./assets/terra-illegal-mining.png";
+import ambientApps from "./assets/amazon-edge.webp";
+import ambientResearch from "./assets/santarem.webp";
+import ambientProfile from "./assets/profile-cerrado.webp";
 import ProfilePage from "./ProfilePage";
 import {
   AppsIcon,
@@ -36,9 +39,6 @@ import {
 } from "./TerraIcons";
 import "./App.css";
 
-type AccountInfo = main.AccountInfo;
-type AppInfo = main.AppInfo;
-type LauncherState = main.LauncherState;
 type PageId = "applications" | "research" | "profile";
 
 type ResearchProgram = {
@@ -79,6 +79,12 @@ function loadSidebarCollapsed(): boolean {
 const icons: Record<string, string> = {
   "terra-eo": terraMark,
   "terra-ground-truth": terraGroundTruth,
+};
+
+const ambientByPage: Record<PageId, string> = {
+  applications: ambientApps,
+  research: ambientResearch,
+  profile: ambientProfile,
 };
 
 const researchPrograms: ResearchProgram[] = [
@@ -508,7 +514,18 @@ function App() {
 
   return (
     <div className={sidebarCollapsed ? "app-shell app-shell--collapsed" : "app-shell"}>
-      {/* ── Functional Layer: Liquid Glass Sidebar (macOS HIG, max 2 levels, no critical bottom controls) ── */}
+      {/* ── Edge-to-Edge Background Extension Layer (Apple HIG backgroundExtensionEffect) ── */}
+      <div className="app-ambient" aria-hidden="true">
+        <img
+          key={activePage}
+          className="app-ambient__image"
+          src={ambientByPage[activePage]}
+          alt=""
+        />
+        <div className="app-ambient__scrim" />
+      </div>
+
+      {/* ── Functional Layer: Floating Liquid Glass Sidebar (macOS HIG, max 2 levels) ── */}
       <aside className="sidebar" aria-label="TERRA Launcher navigation">
         <div className="sidebar__top">
           <div className="sidebar__brand">
@@ -607,12 +624,13 @@ function App() {
         </div>
       </aside>
 
-      {/* ── Content Stage with Sticky Liquid Glass Toolbar ── */}
+      {/* ── Content Stage with Floating Liquid Glass Toolbar ── */}
       <div
         className="workspace"
         ref={workspace}
         onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 4)}
       >
+        <div className="toolbar-wrap">
         <header className={scrolled ? "toolbar toolbar--scrolled" : "toolbar"}>
           <div className="toolbar__leading">
             {sidebarCollapsed && (
@@ -696,6 +714,7 @@ function App() {
             ) : null}
           </div>
         </header>
+        </div>
 
         <div className="workspace__inner">
           {activePage === "profile" ? (
@@ -784,25 +803,25 @@ function App() {
                 </div>
               </div>
 
-              {/* ── Macro Summary Strip (unified hairline container, no nested boxes) ── */}
+              {/* ── Inline Macro Summary Row (zero nested boxes) ── */}
               {apps.length > 0 && (
-                <div className="metrics-strip" role="region" aria-label="Applications summary">
-                  <div className="metrics-strip__cell">
-                    <span className="metrics-strip__label">Installed</span>
-                    <span className="metrics-strip__value">
+                <div className="summary-row" role="region" aria-label="Applications summary">
+                  <div className="summary-row__item">
+                    <span className="summary-row__label">Installed</span>
+                    <span className="summary-row__value">
                       {installedCount}
-                      <span className="metrics-strip__denom"> / {apps.length}</span>
+                      <span className="summary-row__denom"> / {apps.length}</span>
                     </span>
                   </div>
-                  <div className="metrics-strip__cell">
-                    <span className="metrics-strip__label">Updates</span>
-                    <span className={updateCount > 0 ? "metrics-strip__value metrics-strip__value--accent" : "metrics-strip__value"}>
+                  <div className="summary-row__item">
+                    <span className="summary-row__label">Updates</span>
+                    <span className={updateCount > 0 ? "summary-row__value summary-row__value--accent" : "summary-row__value"}>
                       {updateCount}
                     </span>
                   </div>
-                  <div className="metrics-strip__cell">
-                    <span className="metrics-strip__label">Health</span>
-                    <span className={errorCount > 0 ? "metrics-strip__value metrics-strip__value--danger" : "metrics-strip__value metrics-strip__value--ok"}>
+                  <div className="summary-row__item">
+                    <span className="summary-row__label">Health</span>
+                    <span className={errorCount > 0 ? "summary-row__value summary-row__value--danger" : "summary-row__value summary-row__value--ok"}>
                       {errorCount > 0 ? `${errorCount} error` : "Ready"}
                     </span>
                   </div>

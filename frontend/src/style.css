@@ -1,57 +1,16 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TERRA Launcher — Apple HIG & Liquid Glass Design Tokens
+   4-context color matrix: Light / Dark × Default / Increased Contrast
+   + Reduce Transparency + Display P3 wide-gamut accents
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  /* ── Neutral Graphite Ramp (Dark Mode Elevation: base → elevated) ── */
-  --p-sunk: 20 20 22;
-  --p-ink: 28 28 30;
-  --p-control: 34 34 37;
-  --p-surface: 32 32 35;
-  --p-head: 40 40 44;
-  --p-raised: 50 50 55;
-
-  /* ── Borders & Hairlines ── */
-  --p-line: 92 92 98;
-  --p-line-strong: 132 132 140;
-
-  /* ── Text & Vibrant Labels (≥ 4.5:1 floor, targeting 7:1 on small text) ── */
-  --p-muted: 174 174 180;
-  --p-subtle: 142 142 147;
-  --p-text: 244 244 246;
-
-  /* ── Semantic Accents (TERRA + Apple System Dark compatibility) ── */
-  --p-accent: 15 98 254;
-  --p-accent-quiet: 120 169 255;
-  --p-activity: 66 190 101;
-  --p-danger: 218 30 40;
-  --p-danger-quiet: 255 131 137;
-  --p-warning: 241 194 27;
-
-  /* ── Surface Aliases ── */
-  --s-app: rgb(var(--p-sunk));
-  --s-hover: rgb(255 255 255 / 0.08);
-  --s-active: rgb(255 255 255 / 0.12);
-  --s-selected: rgb(var(--p-accent-quiet) / 0.15);
-  --s-divider: rgb(255 255 255 / 0.09);
-  --s-divider-subtle: rgb(255 255 255 / 0.06);
-
-  /* ── Liquid Glass Materials (Functional Layer Only) ── */
-  --glass-bg: rgb(28 28 31 / 0.72);
-  --glass-bg-toolbar: rgb(22 22 25 / 0.76);
-  --glass-bg-elevated: rgb(38 38 42 / 0.84);
-  --glass-border: rgb(255 255 255 / 0.1);
-  --glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.09);
-  --glass-blur: blur(26px) saturate(180%);
-  --glass-clear-bg: rgb(16 16 18 / 0.56);
-  --glass-dim: rgb(0 0 0 / 0.35);
-
-  --primary-foreground: #ffffff;
-  --destructive-foreground: #ffffff;
-  --ring: rgb(var(--p-accent-quiet));
-
-  /* ── Typography (macOS HIG Scale, strict ≥ 10px floor) ── */
-  --font-display: "Exo 2", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* ── Typography (macOS HIG Scale, strict ≥ 10px floor, no Light/Thin) ── */
+  --font-display: "Exo 2", -apple-system, BlinkMacSystemFont, "SF Pro Display", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
 
   --text-large-title: 26px;
   --text-title-1: 22px;
@@ -62,10 +21,22 @@
   --text-subhead: 11px;
   --text-footnote: 10px;
 
-  /* ── Radii Discipline (3 radii across the entire app) ── */
-  --radius-xs: 2px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  /* ── Optical Tracking (macOS SF Pro table) ── */
+  --track-large-title: 0.008em;   /* +0.22pt @ 26pt */
+  --track-title-1: -0.012em;      /* -0.26pt @ 22pt */
+  --track-title-2: -0.025em;      /* -0.43pt @ 17pt */
+  --track-title-3: -0.015em;      /* -0.23pt @ 15pt */
+  --track-body: -0.006em;         /* -0.08pt @ 13pt */
+  --track-callout: 0em;           /*  0.00pt @ 12pt */
+  --track-subhead: 0.005em;       /* +0.06pt @ 11pt */
+  --track-footnote: 0.012em;      /* +0.12pt @ 10pt */
+
+  /* ── Radii Discipline (3 radii across the app + pill where semantic) ── */
+  --radius-xs: 3px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
 
   /* ── Spatial Rhythm (4px / 8px base unit) ── */
   --space-1: 4px;
@@ -78,11 +49,73 @@
   --space-8: 32px;
 
   /* ── Layout Dimensions ── */
-  --sidebar-width: 228px;
-  --toolbar-height: 56px;
-  --page-gutter: 24px;
+  --sidebar-width: 236px;
+  --sidebar-inset: 10px;
+  --toolbar-height: 52px;
+  --page-gutter: 28px;
   --card-pad-x: 20px;
   --content-max: 1120px;
+
+  /* ── Light Mode (Default) — Official Apple System Grays & Colors ── */
+  --p-sunk: 242 242 247;          /* systemGray6 Light */
+  --p-ink: 255 255 255;           /* systemBackground */
+  --p-control: 242 242 247;
+  --p-surface: 255 255 255;       /* secondarySystemGroupedBackground */
+  --p-head: 248 248 250;
+  --p-raised: 229 229 234;        /* systemGray5 Light */
+
+  --p-line: 199 199 204;          /* systemGray3 Light */
+  --p-line-strong: 174 174 178;   /* systemGray2 Light */
+
+  /* Vibrant Labels (≥ 4.5:1 floor, targeting 7:1 on small text) */
+  --p-text: 28 28 30;
+  --p-muted: 72 72 74;
+  --p-subtle: 108 108 112;
+
+  /* Apple System Colors — Light Default */
+  --p-accent: 0 136 255;          /* .blue Light */
+  --p-accent-quiet: 0 102 204;    /* Accessible blue text on light */
+  --p-activity: 52 199 89;        /* .green Light */
+  --p-activity-text: 0 137 50;    /* Accessible green text on light */
+  --p-danger: 255 56 60;          /* .red Light */
+  --p-danger-quiet: 215 0 21;     /* Accessible red text on light */
+  --p-warning: 197 83 0;          /* Accessible orange on light */
+
+  /* Surface Interaction Aliases */
+  --s-app: rgb(var(--p-sunk));
+  --s-hover: rgb(0 0 0 / 0.055);
+  --s-active: rgb(0 0 0 / 0.09);
+  --s-selected: rgb(var(--p-accent) / 0.13);
+  --s-divider: rgb(0 0 0 / 0.09);
+  --s-divider-subtle: rgb(0 0 0 / 0.055);
+
+  /* Standard Materials Thickness Ramp */
+  --mat-ultra-thin: rgb(255 255 255 / 0.35);
+  --mat-thin: rgb(255 255 255 / 0.52);
+  --mat-regular: rgb(255 255 255 / 0.72);
+  --mat-thick: rgb(255 255 255 / 0.88);
+
+  /* Liquid Glass (Functional Layer Only) */
+  --glass-bg: rgb(250 250 252 / 0.66);
+  --glass-bg-toolbar: rgb(252 252 254 / 0.68);
+  --glass-bg-elevated: rgb(255 255 255 / 0.82);
+  --glass-border: rgb(0 0 0 / 0.1);
+  --glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 0.5px rgb(255 255 255 / 0.65);
+  --glass-shadow: 0 10px 32px rgb(0 0 0 / 0.08), 0 2px 6px rgb(0 0 0 / 0.04);
+  --glass-shadow-popover: 0 18px 48px rgb(0 0 0 / 0.14), 0 4px 12px rgb(0 0 0 / 0.06);
+  --glass-blur: blur(28px) saturate(190%);
+  --glass-clear-bg: rgb(20 20 22 / 0.52);
+  --glass-dim: rgb(0 0 0 / 0.35);
+
+  /* Ambient Background Extension Wash */
+  --ambient-opacity: 0.22;
+  --ambient-scrim: linear-gradient(180deg, rgb(242 242 247 / 0.55) 0%, rgb(242 242 247 / 0.92) 48%, rgb(242 242 247 / 1) 100%);
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px rgb(0 0 0 / 0.03);
+  --card-shadow-hover: 0 4px 16px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.05);
+
+  --primary-foreground: #ffffff;
+  --destructive-foreground: #ffffff;
+  --ring: rgb(var(--p-accent));
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -90,34 +123,132 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Accessibility: Increased Contrast (macOS 4-context matrix) ── */
-@media (prefers-contrast: more) {
+/* ── Light Mode + Increased Contrast ── */
+@media (prefers-color-scheme: light) and (prefers-contrast: more) {
   :root {
-    --p-line: 148 148 156;
-    --p-line-strong: 196 196 204;
-    --p-muted: 212 212 218;
-    --p-subtle: 184 184 192;
+    --p-line: 142 142 147;
+    --p-line-strong: 108 108 112;
+    --p-text: 0 0 0;
+    --p-muted: 44 44 46;
+    --p-subtle: 72 72 74;
+    --p-accent: 30 110 244;        /* .blue Increased Contrast Light */
+    --p-accent-quiet: 0 74 173;
+    --p-activity: 0 137 50;        /* .green Increased Contrast Light */
+    --p-activity-text: 0 107 38;
+    --p-danger: 233 21 45;         /* .red Increased Contrast Light */
+    --p-danger-quiet: 175 0 28;
+    --s-divider: rgb(0 0 0 / 0.2);
+    --s-divider-subtle: rgb(0 0 0 / 0.14);
+    --glass-border: rgb(0 0 0 / 0.24);
+    --glass-bg: rgb(255 255 255 / 0.92);
+    --glass-bg-toolbar: rgb(255 255 255 / 0.94);
+    --glass-bg-elevated: rgb(255 255 255 / 0.96);
+  }
+}
+
+/* ── Dark Mode (Default) — Official Apple System Grays & Colors ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --p-sunk: 18 18 20;            /* Deep base stage */
+    --p-ink: 28 28 30;             /* systemGray6 Dark */
+    --p-control: 44 44 46;         /* systemGray5 Dark */
+    --p-surface: 28 28 30;         /* Content card elevated base */
+    --p-head: 36 36 38;
+    --p-raised: 58 58 60;          /* systemGray4 Dark */
+
+    --p-line: 72 72 74;            /* systemGray3 Dark */
+    --p-line-strong: 99 99 102;    /* systemGray2 Dark */
+
+    /* Vibrant Labels (≥ 4.5:1 floor, targeting 7:1 on small text) */
+    --p-text: 245 245 247;
+    --p-muted: 174 174 178;
+    --p-subtle: 142 142 147;       /* systemGray */
+
+    /* Apple System Colors — Dark Default */
+    --p-accent: 0 145 255;         /* .blue Dark */
+    --p-accent-quiet: 100 181 255; /* High-contrast blue text on dark */
+    --p-activity: 48 209 88;       /* .green Dark */
+    --p-activity-text: 74 217 104;
+    --p-danger: 255 66 69;         /* .red Dark */
+    --p-danger-quiet: 255 128 131;
+    --p-warning: 255 160 86;       /* .orange Increased Contrast Dark */
+
+    --s-hover: rgb(255 255 255 / 0.08);
+    --s-active: rgb(255 255 255 / 0.13);
+    --s-selected: rgb(var(--p-accent) / 0.18);
+    --s-divider: rgb(255 255 255 / 0.1);
+    --s-divider-subtle: rgb(255 255 255 / 0.06);
+
+    /* Standard Materials Thickness Ramp */
+    --mat-ultra-thin: rgb(28 28 30 / 0.35);
+    --mat-thin: rgb(28 28 30 / 0.52);
+    --mat-regular: rgb(32 32 36 / 0.72);
+    --mat-thick: rgb(40 40 44 / 0.88);
+
+    /* Liquid Glass (Functional Layer Only) */
+    --glass-bg: rgb(30 30 34 / 0.62);
+    --glass-bg-toolbar: rgb(26 26 30 / 0.66);
+    --glass-bg-elevated: rgb(38 38 42 / 0.82);
+    --glass-border: rgb(255 255 255 / 0.13);
+    --glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 0.5px rgb(255 255 255 / 0.06);
+    --glass-shadow: 0 12px 36px rgb(0 0 0 / 0.38), 0 2px 8px rgb(0 0 0 / 0.22);
+    --glass-shadow-popover: 0 22px 60px rgb(0 0 0 / 0.56), 0 4px 14px rgb(0 0 0 / 0.3);
+    --glass-blur: blur(28px) saturate(190%);
+    --glass-clear-bg: rgb(16 16 18 / 0.56);
+    --glass-dim: rgb(0 0 0 / 0.35);
+
+    --ambient-opacity: 0.34;
+    --ambient-scrim: linear-gradient(180deg, rgb(18 18 20 / 0.38) 0%, rgb(18 18 20 / 0.86) 52%, rgb(18 18 20 / 1) 100%);
+    --card-shadow: 0 1px 2px rgb(0 0 0 / 0.28), 0 6px 18px rgb(0 0 0 / 0.18);
+    --card-shadow-hover: 0 8px 26px rgb(0 0 0 / 0.34), 0 2px 6px rgb(0 0 0 / 0.22);
+  }
+}
+
+/* ── Dark Mode + Increased Contrast ── */
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --p-line: 124 124 128;
+    --p-line-strong: 174 174 178;
     --p-text: 255 255 255;
-    --p-accent-quiet: 158 196 255;
-    --p-danger-quiet: 255 162 167;
-    --s-divider: rgb(255 255 255 / 0.22);
+    --p-muted: 222 222 226;
+    --p-subtle: 188 188 194;
+    --p-accent: 92 184 255;        /* .blue Increased Contrast Dark */
+    --p-accent-quiet: 148 208 255;
+    --p-activity: 74 217 104;      /* .green Increased Contrast Dark */
+    --p-activity-text: 124 235 148;
+    --p-danger: 255 97 101;        /* .red Increased Contrast Dark */
+    --p-danger-quiet: 255 158 162;
+    --s-divider: rgb(255 255 255 / 0.24);
     --s-divider-subtle: rgb(255 255 255 / 0.16);
-    --glass-border: rgb(255 255 255 / 0.26);
-    --glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.18);
-    --glass-bg: rgb(24 24 27 / 0.92);
-    --glass-bg-toolbar: rgb(20 20 22 / 0.94);
+    --glass-border: rgb(255 255 255 / 0.28);
+    --glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.22);
+    --glass-bg: rgb(26 26 28 / 0.92);
+    --glass-bg-toolbar: rgb(22 22 24 / 0.94);
     --glass-bg-elevated: rgb(36 36 40 / 0.96);
+  }
+}
+
+/* ── Display P3 Wide-Gamut Accent Polish ── */
+@media (color-gamut: p3) {
+  :root {
+    --ring: color(display-p3 0 0.533 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ring: color(display-p3 0.1 0.58 1);
+    }
   }
 }
 
 /* ── Accessibility: Reduce Transparency ── */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --glass-bg: rgb(var(--p-ink));
-    --glass-bg-toolbar: rgb(var(--p-sunk));
-    --glass-bg-elevated: rgb(var(--p-raised));
-    --glass-clear-bg: rgb(var(--p-ink));
+    --glass-bg: rgb(var(--p-surface));
+    --glass-bg-toolbar: rgb(var(--p-surface));
+    --glass-bg-elevated: rgb(var(--p-surface));
+    --glass-clear-bg: rgb(28 28 30);
     --glass-blur: none;
+    --ambient-opacity: 0;
   }
 }
 
@@ -147,9 +278,8 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-body);
   font-optical-sizing: auto;
-  line-height: 1.48;
-  letter-spacing: -0.006em;
-  /* macOS SF Pro tracking floor alignment for 13pt UI body */
+  line-height: 1.46;
+  letter-spacing: var(--track-body);
 }
 
 button,
@@ -164,7 +294,7 @@ button {
 }
 
 ::selection {
-  background: rgb(var(--p-accent) / 0.38);
+  background: rgb(var(--p-accent) / 0.28);
   color: rgb(var(--p-text));
 }
 
@@ -179,13 +309,13 @@ button {
 
 ::-webkit-scrollbar-thumb {
   border: 2.5px solid transparent;
-  border-radius: 999px;
-  background: rgb(var(--p-line) / 0.45);
+  border-radius: var(--radius-pill);
+  background: rgb(var(--p-line-strong) / 0.45);
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--p-line-strong) / 0.65);
+  background: rgb(var(--p-line-strong) / 0.72);
   background-clip: content-box;
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ClearEarthdataToken, EarthdataTokenConfigured, SetEarthdataToken } from "../wailsjs/go/main/App";
+import { ClearEarthdataToken, EarthdataTokenConfigured, SetEarthdataToken } from "../bindings/terra-launcher/app";
 
 function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

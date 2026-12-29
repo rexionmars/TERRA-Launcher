@@ -9,15 +9,16 @@ import (
 	"strings"
 	"sync"
 
-	wailsruntime "github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// LauncherVersion is the version of the launcher itself.
-const LauncherVersion = "0.1.0"
+// LauncherVersion is the version of the launcher itself. Override at build
+// time with: -ldflags="-X main.LauncherVersion=x.y.z".
+var LauncherVersion = "0.1.0"
 
-// App is the Wails-bound backend.
+// App is the Wails v3 service backend.
 type App struct {
-	ctx         context.Context
+	app         *application.App
 	mu          sync.RWMutex
 	accountMu   sync.Mutex
 	customPaths map[string]string
@@ -33,8 +34,10 @@ func NewApp() *App {
 	}
 }
 
-func (a *App) startup(ctx context.Context) {
-	a.ctx = ctx
+func (a *App) setApp(app *application.App) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.app = app
 }
 
 // GetState returns every app, its installed version and the latest release.
@@ -170,20 +173,19 @@ func (a *App) OpenRelease(id string) error {
 	if !ok {
 		return fmt.Errorf("unknown application: %s", id)
 	}
-	if a.ctx == nil {
-		return fmt.Errorf("launcher is not ready")
-	}
-
 	a.mu.RLock()
+	app := a.app
 	releaseURL := a.releaseURLs[id]
 	a.mu.RUnlock()
+	if app == nil {
+		return fmt.Errorf("launcher is not ready")
+	}
 
 	base := fmt.Sprintf("https://github.com/%s/", def.Repo)
 	if !strings.HasPrefix(releaseURL, base) {
 		releaseURL = fmt.Sprintf("https://github.com/%s/releases", def.Repo)
 	}
-	wailsruntime.BrowserOpenURL(a.ctx, releaseURL)
-	return nil
+	return app.Browser.OpenURL(releaseURL)
 }
 
 // OpenRepo opens the GitHub repository of an app.
@@ -192,10 +194,28 @@ func (a *App) OpenRepo(id string) error {
 	if !ok {
 		return fmt.Errorf("unknown application: %s", id)
 	}
-	if a.ctx == nil {
+	a.mu.RLock()
+	app := a.app
+	a.mu.RUnlock()
+	if app == nil {
 		return fmt.Errorf("launcher is not ready")
 	}
-	wailsruntime.BrowserOpenURL(a.ctx, fmt.Sprintf("https://github.com/%s", def.Repo))
+	return app.Browser.OpenURL(fmt.Sprintf("https://github.com/%s", def.Repo))
+}
+
+// CheckLauncherUpdate triggers the Wails v3 in-app updater flow for TERRA Launcher.
+func (a *App) CheckLauncherUpdate() error {
+	a.mu.RLock()
+	app := a.app
+	a.mu.RUnlock()
+	if app == nil {
+		return fmt.Errorf("launcher is not ready")
+	}
+	go func() {
+		if err := app.Updater.CheckAndInstall(context.Background()); err != nil {
+			app.Logger.Error("launcher update flow", "error", err)
+		}
+	}()
 	return nil
 }
 
