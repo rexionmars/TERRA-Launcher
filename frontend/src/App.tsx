@@ -8,8 +8,8 @@ import {
   OpenRepo,
   SetCustomPath,
   SignOut,
-} from "../wailsjs/go/main/App";
-import type { main } from "../wailsjs/go/models";
+} from "../bindings/terra-launcher/app";
+import type { AccountInfo, AppInfo, LauncherState } from "../bindings/terra-launcher/models";
 import terraLogo from "./assets/terra-open-iniciative-banner.png";
 import terraMark from "../../docs/img/marks/terra-eo-patch.png";
 import terraGroundTruth from "../../docs/img/marks/terra-ground-truth-patch.png";
@@ -39,9 +39,6 @@ import {
 } from "./TerraIcons";
 import "./App.css";
 
-type AccountInfo = main.AccountInfo;
-type AppInfo = main.AppInfo;
-type LauncherState = main.LauncherState;
 type PageId = "applications" | "research" | "profile";
 
 type ResearchProgram = {

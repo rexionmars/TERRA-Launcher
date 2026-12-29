@@ -1,0 +1,52 @@
+version: '3'
+
+vars:
+  APP_NAME: "TERRA-Launcher"
+  BIN_DIR: "bin"
+  VERSION: "0.1.0"
+
+tasks:
+  generate:bindings:
+    summary: Generate Wails v3 TypeScript bindings and models
+    cmds:
+      - wails3 generate bindings -d frontend/bindings
+
+  frontend:install:
+    summary: Install frontend dependencies
+    dir: frontend
+    cmds:
+      - npm install
+
+  frontend:build:
+    summary: Build frontend production bundle
+    dir: frontend
+    deps:
+      - generate:bindings
+    cmds:
+      - npm run build
+
+  build:
+    summary: Build the TERRA Launcher desktop binary
+    deps:
+      - frontend:build
+    cmds:
+      - go build -ldflags="-X main.LauncherVersion={{.VERSION}}" -o "{{.BIN_DIR}}/{{.APP_NAME}}" .
+
+  build:darwin:
+    summary: Build macOS binary
+    deps:
+      - frontend:build
+    cmds:
+      - go build -ldflags="-X main.LauncherVersion={{.VERSION}}" -o "{{.BIN_DIR}}/{{.APP_NAME}}" .
+
+  dev:
+    summary: Run frontend dev server and Go app
+    cmds:
+      - wails3 dev
+
+  package:
+    summary: Package the application
+    deps:
+      - build
+    cmds:
+      - echo "Binary ready at {{.BIN_DIR}}/{{.APP_NAME}}"

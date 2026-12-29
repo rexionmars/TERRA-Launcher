@@ -6,8 +6,8 @@ import {
   SetDisplayName,
   SetProfilePicture,
   SignIn,
-} from "../wailsjs/go/main/App";
-import type { main } from "../wailsjs/go/models";
+} from "../bindings/terra-launcher/app";
+import type { AccountInfo } from "../bindings/terra-launcher/models";
 import {
   CameraIcon,
   CheckIcon,
@@ -23,10 +23,9 @@ import {
 } from "./TerraIcons";
 import ActivityCalendar from "./ActivityCalendar";
 import { EarthdataTokenCard } from "./EarthdataTokenCard";
-import { BrowserOpenURL } from "../wailsjs/runtime/runtime";
+import { Browser } from "@wailsio/runtime";
 import { SCENES } from "./profileCoverScenes";
 
-type AccountInfo = main.AccountInfo;
 type AccountAction = () => Promise<AccountInfo>;
 type RunAccountAction = (action: AccountAction) => Promise<void>;
 
@@ -435,7 +434,7 @@ function ProfileBanner({ account, busy, feedback, perform }: FormState & { accou
         {scene && (
           <button className="profile-banner__credit profile-banner__chip" type="button"
             title={`${scene.place}: ${scene.subject}. Open the source`}
-            onClick={() => BrowserOpenURL(scene.source)}>
+            onClick={() => Browser.OpenURL(scene.source)}>
             <strong>{scene.place}</strong> · {scene.credit}
           </button>
         )}

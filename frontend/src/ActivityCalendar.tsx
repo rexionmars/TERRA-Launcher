@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { GetActivity } from "../wailsjs/go/main/App";
+import { GetActivity } from "../bindings/terra-launcher/app";
 
-type Activity = Record<string, Record<string, number>>;
+type Activity = { [date: string]: { [appId: string]: number | undefined } | undefined };
 
 const DAY_MS = 86_400_000;
 const WEEKS = 53;
@@ -75,8 +75,9 @@ export default function ActivityCalendar({
         const future = date.getTime() > today.getTime();
         if (!future) {
           for (const [id, count] of Object.entries(activity?.[iso] ?? {})) {
-            perApp[id] = (perApp[id] ?? 0) + count;
-            total += count;
+            const value = count ?? 0;
+            perApp[id] = (perApp[id] ?? 0) + value;
+            total += value;
           }
         }
         column.push({ date, iso, future });
@@ -96,7 +97,7 @@ export default function ActivityCalendar({
   function countFor(iso: string) {
     const entry = activity?.[iso] ?? {};
     if (selectedApp !== "all") return entry[selectedApp] ?? 0;
-    return Object.values(entry).reduce((sum, count) => sum + count, 0);
+    return Object.values(entry).reduce<number>((sum, count) => sum + (count ?? 0), 0);
   }
 
   function titleFor(cell: Cell) {
