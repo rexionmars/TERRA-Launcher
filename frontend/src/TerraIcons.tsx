@@ -178,3 +178,17 @@ export const SidebarIcon = icon(
   </>,
 );
 
+export const MoreIcon = icon(
+  <>
+    <circle cx="3.5" cy="8" r="1.2" />
+    <circle cx="8" cy="8" r="1.2" />
+    <circle cx="12.5" cy="8" r="1.2" />
+  </>,
+);
+
+export const ExternalArrowIcon = icon(
+  <>
+    <path d="M5 11 L11 5 M6.5 5 H11 V9.5" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+  </>,
+);
+

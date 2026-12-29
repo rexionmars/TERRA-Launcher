@@ -23,9 +23,11 @@ import {
   AppsIcon,
   CloseIcon,
   DeleteIcon,
+  ExternalArrowIcon,
   EyeIcon,
   EyeOffIcon,
   FolderIcon,
+  MoreIcon,
   OpenIcon,
   RefreshIcon,
   ReleaseIcon,
@@ -255,6 +257,23 @@ function releaseNotesText(app: AppInfo): string {
     : "No release has been published.";
 }
 
+function versionSummary(app: AppInfo): { left: string; right?: string; isUpdate: boolean } {
+  if (app.installed && app.updateAvailable && app.latestVersion) {
+    return {
+      left: app.installedVersion ? formatVersion(app.installedVersion) : "Installed",
+      right: formatVersion(app.latestVersion),
+      isUpdate: true,
+    };
+  }
+  if (app.installed && app.installedVersion) {
+    return { left: formatVersion(app.installedVersion), isUpdate: false };
+  }
+  if (app.latestVersion) {
+    return { left: formatVersion(app.latestVersion), isUpdate: false };
+  }
+  return { left: "No release", isUpdate: false };
+}
+
 function pageTitle(page: PageId): string {
   switch (page) {
     case "applications":
@@ -308,6 +327,8 @@ function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editingApp, setEditingApp] = useState<AppInfo | null>(null);
+  const [notesApp, setNotesApp] = useState<AppInfo | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [hiddenPrograms, setHiddenPrograms] = useState<Record<string, boolean>>(loadHiddenPrograms);
   const [pathDraft, setPathDraft] = useState("");
   const [pathError, setPathError] = useState<string | null>(null);
@@ -432,7 +453,11 @@ function App() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || signOutDialog.current?.open) return;
-      if (editingApp) {
+      if (openMenuId) {
+        setOpenMenuId(null);
+      } else if (notesApp) {
+        setNotesApp(null);
+      } else if (editingApp) {
         setEditingApp(null);
       } else if (activePage === "profile" && !accountBusy) {
         event.preventDefault();
@@ -442,7 +467,14 @@ function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [editingApp, activePage, accountBusy]);
+  }, [openMenuId, notesApp, editingApp, activePage, accountBusy]);
+
+  useEffect(() => {
+    if (!openMenuId) return;
+    const close = () => setOpenMenuId(null);
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [openMenuId]);
 
   const handleOpen = async (app: AppInfo) => {
     setError(null);
@@ -833,13 +865,35 @@ function App() {
               ) : (
                 <main className="app-grid" aria-label="Applications" aria-busy={loading || refreshing}>
                   {apps.map((app) => {
-                    const installedText = installedLabel(app);
-                    const latestText = latestLabel(app);
                     const publishedText = formatDate(app.publishedAt);
                     const canOpen = Boolean(app.installed && app.installPath);
+                    const version = versionSummary(app);
+                    const isMenuOpen = openMenuId === app.id;
+                    const hasIssue = Boolean(app.error) || Boolean(app.latestVersion && !app.releaseHasAssets);
 
                     return (
                       <article className="app-card" key={app.id}>
+                        {/* Clean top hairline bar: version + GitHub link */}
+                        <div className="app-card__topbar">
+                          <span className="app-card__version">
+                            <span>{version.left}</span>
+                            {version.isUpdate && version.right && (
+                              <>
+                                <span className="app-card__arrow" aria-hidden="true">→</span>
+                                <strong className="app-card__version-target">{version.right}</strong>
+                              </>
+                            )}
+                          </span>
+                          <button
+                            className="app-card__repo-link"
+                            type="button"
+                            onClick={() => void handleRepo(app)}
+                          >
+                            GitHub <ExternalArrowIcon />
+                          </button>
+                        </div>
+
+                        {/* Identity row */}
                         <header className="app-card__header">
                           <img className="app-card__icon" src={icons[app.id]} alt="" />
                           <div className="app-card__identity">
@@ -851,101 +905,131 @@ function App() {
                                 </span>
                               )}
                             </div>
-                            <div className="app-card__meta-row">
-                              <span className={`status status--${statusTone(app)}`}>
-                                <span className="status__dot" />
-                                {statusLabel(app)}
-                              </span>
-                            </div>
+                            <p className="app-card__tagline">{app.tagline}</p>
                           </div>
                         </header>
 
-                        <p className="app-card__tagline">{app.tagline}</p>
-
-                        <dl className="facts">
-                          <div>
-                            <dt>Installed</dt>
-                            <dd
-                              className={isMissingValue(installedText) ? "value--missing" : undefined}
-                              title={installedText}
-                            >
-                              {installedText}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Latest</dt>
-                            <dd
-                              className={isMissingValue(latestText) ? "value--missing" : undefined}
-                              title={latestText}
-                            >
-                              {latestText}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt>Published</dt>
-                            <dd
-                              className={isMissingValue(publishedText) ? "value--missing" : undefined}
-                              title={publishedText}
-                            >
-                              {publishedText}
-                            </dd>
-                          </div>
-                        </dl>
-
+                        {/* Minimal body: status pill + optional error/warning + last updated */}
                         <div className="app-card__body">
-                          <p className="app-card__description">{app.description}</p>
-                          <StatePanel app={app} />
-                          {!canOpen && !app.error && (
-                            <p className="app-card__readiness">
-                              Install from the {app.latestVersion ? "release page" : "repository"} or configure an existing binary with Set path.
-                            </p>
-                          )}
+                          <div className="app-card__status-row">
+                            <span className={`status status--${statusTone(app)}`}>
+                              <span className="status__dot" />
+                              {statusLabel(app)}
+                            </span>
+                            {publishedText !== "—" && (
+                              <span className="app-card__updated">Updated {publishedText}</span>
+                            )}
+                          </div>
+
+                          {hasIssue && <StatePanel app={app} />}
                         </div>
 
-                        <div className="app-card__provenance">
-                          {(app.customPath || app.installPath) && (
-                            <p className="custom-path" title={app.customPath || app.installPath}>
-                              <strong>{app.customPath ? "Custom" : "Path"}</strong>
-                              <span>{app.customPath || app.installPath}</span>
-                            </p>
-                          )}
-                          <details className="release-notes">
-                            <summary>{releaseNotesLabel(app)}</summary>
-                            <pre>{releaseNotesText(app)}</pre>
-                          </details>
-                        </div>
-
+                        {/* Decisive action bar + overflow menu */}
                         <footer className="app-card__actions">
-                          <button
-                            className="button button--quiet"
-                            type="button"
-                            onClick={() => beginEditing(app)}
+                          {canOpen && app.updateAvailable && app.latestVersion ? (
+                            <>
+                              <button
+                                className="button button--ghost app-card__btn"
+                                type="button"
+                                onClick={() => void handleOpen(app)}
+                              >
+                                <OpenIcon /> Open {app.installedVersion ? formatVersion(app.installedVersion) : ""}
+                              </button>
+                              <button
+                                className="button button--primary app-card__btn"
+                                type="button"
+                                onClick={() => void handleRelease(app)}
+                              >
+                                <ReleaseIcon /> Update to {formatVersion(app.latestVersion)}
+                              </button>
+                            </>
+                          ) : canOpen ? (
+                            <button
+                              className="button button--primary app-card__btn app-card__btn--full"
+                              type="button"
+                              onClick={() => void handleOpen(app)}
+                            >
+                              <OpenIcon /> Open
+                            </button>
+                          ) : (
+                            <button
+                              className="button button--primary app-card__btn app-card__btn--full"
+                              type="button"
+                              onClick={() => {
+                                if (app.latestVersion) {
+                                  void handleRelease(app);
+                                } else {
+                                  void handleRepo(app);
+                                }
+                              }}
+                            >
+                              {app.latestVersion ? <ReleaseIcon /> : <RepositoryIcon />}
+                              {app.latestVersion ? "Download release" : "View repository"}
+                            </button>
+                          )}
+
+                          <div
+                            className="app-card__more"
+                            onPointerDown={(event) => event.stopPropagation()}
                           >
-                            <FolderIcon /> Set path
-                          </button>
-                          <button
-                            className="button button--ghost"
-                            type="button"
-                            onClick={() => {
-                              if (app.latestVersion) {
-                                void handleRelease(app);
-                              } else {
-                                void handleRepo(app);
-                              }
-                            }}
-                          >
-                            {app.latestVersion ? <ReleaseIcon /> : <RepositoryIcon />}
-                            {app.latestVersion ? "Release" : "Repository"}
-                          </button>
-                          <button
-                            className="button button--primary"
-                            type="button"
-                            onClick={() => void handleOpen(app)}
-                            disabled={!canOpen}
-                            title={!canOpen ? "Not installed — download from Release page or set path" : `Open ${app.name}`}
-                          >
-                            <OpenIcon /> Open
-                          </button>
+                            <button
+                              className="icon-btn app-card__more-btn"
+                              type="button"
+                              aria-label={`More actions for ${app.name}`}
+                              aria-haspopup="menu"
+                              aria-expanded={isMenuOpen}
+                              onClick={() => setOpenMenuId(isMenuOpen ? null : app.id)}
+                            >
+                              <MoreIcon />
+                            </button>
+                            {isMenuOpen && (
+                              <div className="card-menu" role="menu" aria-label={`${app.name} actions`}>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    beginEditing(app);
+                                  }}
+                                >
+                                  <FolderIcon /> Set path…
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setNotesApp(app);
+                                  }}
+                                >
+                                  <ReleaseIcon /> Release notes
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    if (app.latestVersion) {
+                                      void handleRelease(app);
+                                    } else {
+                                      void handleRepo(app);
+                                    }
+                                  }}
+                                >
+                                  <RepositoryIcon /> {app.latestVersion ? "Open release page" : "Open repository"}
+                                </button>
+                                {(app.customPath || app.installPath) && (
+                                  <>
+                                    <div className="card-menu__rule" role="separator" />
+                                    <div className="card-menu__meta" title={app.customPath || app.installPath}>
+                                      <span>{app.customPath ? "Custom path" : "Installed path"}</span>
+                                      <code>{app.customPath || app.installPath}</code>
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            )}
+                          </div>
                         </footer>
                       </article>
                     );
@@ -991,6 +1075,66 @@ function App() {
           </button>
         </div>
       </dialog>
+
+      {/* ── Release Notes Modal (Liquid Glass Regular) ── */}
+      {notesApp && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={() => setNotesApp(null)}
+        >
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notes-title"
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <div className="modal__head">
+              <img src={icons[notesApp.id]} alt="" />
+              <h2 id="notes-title">{releaseNotesLabel(notesApp)}</h2>
+              <button
+                className="icon-btn"
+                type="button"
+                aria-label="Close"
+                onClick={() => setNotesApp(null)}
+              >
+                <CloseIcon />
+              </button>
+            </div>
+            <div className="modal__body">
+              <p className="modal__desc">{notesApp.description}</p>
+              <pre className="modal__notes">{releaseNotesText(notesApp)}</pre>
+            </div>
+            <div className="modal__actions">
+              <span className="spacer" />
+              <button
+                className="button button--ghost"
+                type="button"
+                onClick={() => setNotesApp(null)}
+              >
+                Close
+              </button>
+              <button
+                className="button button--primary"
+                type="button"
+                onClick={() => {
+                  const target = notesApp;
+                  setNotesApp(null);
+                  if (target.latestVersion) {
+                    void handleRelease(target);
+                  } else {
+                    void handleRepo(target);
+                  }
+                }}
+              >
+                {notesApp.latestVersion ? <ReleaseIcon /> : <RepositoryIcon />}
+                {notesApp.latestVersion ? "Open release" : "Open repository"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Custom Path Modal (Liquid Glass Regular) ── */}
       {editingApp && (

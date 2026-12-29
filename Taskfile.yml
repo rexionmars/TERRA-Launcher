@@ -26,18 +26,20 @@ tasks:
       - npm run build
 
   build:
-    summary: Build the TERRA Launcher desktop binary
+    summary: Build the TERRA Launcher desktop binary and update the macOS .app bundle
     deps:
       - frontend:build
     cmds:
       - go build -ldflags="-X main.LauncherVersion={{.VERSION}}" -o "{{.BIN_DIR}}/{{.APP_NAME}}" .
+      - |
+        if [ "{{OS}}" = "darwin" ] && [ -d "build/bin/TERRA Launcher.app/Contents/MacOS" ]; then
+          cp "{{.BIN_DIR}}/{{.APP_NAME}}" "build/bin/TERRA Launcher.app/Contents/MacOS/{{.APP_NAME}}"
+        fi
 
   build:darwin:
-    summary: Build macOS binary
+    summary: Build macOS binary and update the .app bundle
     deps:
-      - frontend:build
-    cmds:
-      - go build -ldflags="-X main.LauncherVersion={{.VERSION}}" -o "{{.BIN_DIR}}/{{.APP_NAME}}" .
+      - build
 
   dev:
     summary: Run frontend dev server and Go app
